@@ -243,6 +243,7 @@ export function HomePage() {
         <div className="partner-actions">
           <div className="mv-try"><CopyLine command="npx acrylmicrovm run --rm alpine:latest echo hello" label="Copy the command that runs a first micro-VM" /></div>
           <Link className="button secondary" to="/acrylmicrovm">About ACRYL microVMs <ArrowRight aria-hidden="true" /></Link>
+          <Link className="button secondary" to="/acrylmicrovmts">The TypeScript e2ee core <ArrowRight aria-hidden="true" /></Link>
         </div>
       </section>
 
