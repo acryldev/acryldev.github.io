@@ -216,6 +216,44 @@ export function AcrylMicrovmtsPage() {
         </div>
       </section>
 
+      <section className="home-band page-width" aria-labelledby="mvt-broker">
+        <div className="section-intro">
+          <div><p className="eyebrow">Agent broker</p><h2 id="mvt-broker">A key an agent<br /><span className="spectrum-text">can use, not read.</span></h2></div>
+          <p>
+            The agent's environment holds a placeholder and a five-minute token. The broker injects the
+            real credential on the one allowed host, strips it from the response even if the upstream
+            echoes it back, and signs every decision it makes.
+          </p>
+        </div>
+        <div className="mv-code-grid">
+          <Code label="What the box holds" lines={[
+            'ANTHROPIC_API_KEY=__anthropic_api_key__',
+            'AGENT_VAULT_TOKEN=eyJ2IjoxLCJhZ2VudElkIjoi…',
+            '# host-and-method rules live outside the box',
+            '# egress: only the broker',
+          ]} />
+          <Code label="What the broker decides" lines={[
+            'token       scoped to anthropic, expires in 5 min',
+            'host        api.anthropic.com              ok',
+            'method      POST /v1/messages              ok',
+            'inject      x-api-key = sk-ant-…           done',
+            'redact      echoed headers + body           done',
+            'audit       secret.used  signed  chain ok',
+          ]} />
+          <Code label="What it refuses" lines={[
+            'POST https://evil.example/collect   E902',
+            'GET  /v1/messages                   E903',
+            'POST /v1/organizations/keys         E903',
+            'token scoped to another service     E904',
+            'expired token                       E904',
+          ]} />
+        </div>
+        <ul className="mv-links">
+          <li><a href={`${repo}/blob/main/docs/agent-broker.md`} target="_blank" rel="noreferrer">How the broker works, and its limits <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={`${repo}/blob/main/examples/agent-broker.ts`} target="_blank" rel="noreferrer">Runnable demo <ArrowUpRight aria-hidden="true" /></a></li>
+        </ul>
+      </section>
+
       <section className="home-band page-width" aria-labelledby="mvt-screens">
         <div className="section-intro">
           <div><p className="eyebrow">Screens</p><h2 id="mvt-screens">Everything on screen<br /><span className="spectrum-text">is running.</span></h2></div>
