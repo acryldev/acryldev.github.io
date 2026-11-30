@@ -17,6 +17,7 @@ import { WorkshopPanelPage } from './pages/WorkshopPanelPage'
 import { WorkshopChatPage } from './pages/WorkshopChatPage'
 import { EcosystemPage } from './pages/EcosystemPage'
 import { AcrylMicrovmPage } from './pages/AcrylMicrovmPage'
+import { AcrylMicrovmtsPage } from './pages/AcrylMicrovmtsPage'
 import { AcrylaxiPage } from './pages/AcrylaxiPage'
 import { GuidePage } from './pages/GuidePage'
 import { build, concepts, reference, start, vision } from './lib/guides'
@@ -34,6 +35,7 @@ export function App() {
         <Route path="vision" element={<GuidePage guide={vision} />} />
         <Route path="ecosystem" element={<EcosystemPage />} />
         <Route path="acrylmicrovm" element={<AcrylMicrovmPage />} />
+        <Route path="acrylmicrovmts" element={<AcrylMicrovmtsPage />} />
         <Route path="blends" element={<BlendsPage />} />
         <Route path="ecosystem/plugins" element={<PackagesPage />} />
         <Route path="ecosystem/plugins/:owner/*" element={<PackagePage />} />

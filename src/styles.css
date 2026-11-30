@@ -1126,3 +1126,16 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .acrylaxi-film .explainer-video { margin-top: 0; border-radius: 6px; box-shadow: 0 30px 80px oklch(0.12 0.02 240 / .12); }
 .acrylaxi-film figcaption { margin-top: 12px; color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; }
 .loop-video .acrylaxi-film { margin-top: 0; }
+
+
+/* acrylmicrovmts page */
+.mvt-hero { display: block; }
+.mvt-film { margin: 40px 0 0; }
+.mvt-film video { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 30px 80px oklch(0.12 0.02 240 / .12); }
+.mvt-hero h1 { max-width: 15ch; }
+.mvt-hero .hero-lede { max-width: 62ch; }
+.mvt-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.mvt-shots figure { margin: 0; }
+.mvt-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.mvt-shots figcaption { margin-top: 10px; color: var(--muted-foreground); font-size: .9rem; line-height: 1.5; }
+@media (max-width: 900px) { .mvt-shots { grid-template-columns: 1fr; } }
