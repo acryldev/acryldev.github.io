@@ -1129,6 +1129,7 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 
 
 /* acrylmicrovmts page */
+.mv-code-grid { align-items: start; }
 .mvt-hero { display: block; }
 .mvt-film { margin: 40px 0 0; }
 .mvt-film video { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 30px 80px oklch(0.12 0.02 240 / .12); }
