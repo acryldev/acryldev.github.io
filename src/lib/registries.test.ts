@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blendManifestUrl, blendPageUrl, facetCounts, matches, newAppCommand, parseBlendIndex, parsePluginIndex } from './registries'
+import { blendCategory, blendManifestUrl, blendMatches, blendPageUrl, facetCounts, matches, newAppCommand, parseBlendIndex, parsePluginIndex } from './registries'
 
 // Real entries from the two live indexes (2026-10-19), shortened.
 const gtd = { id: 'acryl.gtd', name: 'GTD Planner', kind: 'Blueprint', version: '0.1.0', path: 'blends/acryl.gtd', license: 'MIT', category: 'productivity', description: 'Getting Things Done.', parent: 'acryl.blank', runtime: 'acryl' }
@@ -19,12 +19,12 @@ const unreleased = { id: 'acryl-quick-notes', name: 'acryl-quick-notes', descrip
 describe('Blend registry index', () => {
   it('reads entries, keeps the parent only when present, and ignores unknown fields', () => {
     const entries = parseBlendIndex({ formatVersion: 1, entries: [blank, { ...gtd, futureField: 1 }] })
-    expect(entries).toEqual([blank, gtd])
+    expect(entries).toEqual([{ ...blank, origin: 'official' }, { ...gtd, origin: 'official' }])
     expect(entries[0]).not.toHaveProperty('parent')
   })
 
   it('skips a malformed entry instead of failing the page', () => {
-    expect(parseBlendIndex({ formatVersion: 1, entries: [gtd, { ...gtd, path: '../escape' }, { id: 'x' }, null] })).toEqual([gtd])
+    expect(parseBlendIndex({ formatVersion: 1, entries: [gtd, { ...gtd, path: '../escape' }, { id: 'x' }, null] })).toEqual([{ ...gtd, origin: 'official' }])
   })
 
   it('refuses another formatVersion', () => {
@@ -59,6 +59,66 @@ describe('Cordis plugin registry index', () => {
   it('skips entries with an unknown compatibility, a non-https repo or missing lists', () => {
     const entries = parsePluginIndex({ formatVersion: 1, entries: [{ ...zen, compatibility: 'Maybe' }, { ...zen, repo: 'http://x' }, { ...zen, provides: 'notes' }, zen] })
     expect(entries.map(entry => entry.id)).toEqual([zen.id])
+  })
+})
+
+const composer = {
+  id: 'acrylblends.composer', name: 'ACRYL Composer', kind: 'Blueprint', version: '0.5.0', path: 'blends/acrylblends.composer', license: 'MIT', category: 'media',
+  description: "A composer's harmony workstation: pick a key, browse chords, scales and modes.", runtime: 'acrylblends', origin: 'official',
+  placement: { category: 'Media', categorySlug: 'media', subcategory: 'Music', subcategorySlug: 'music' },
+  page: 'https://acrylblends.github.io/blends/media/music/acrylblends.composer',
+  manifest: 'https://acrylblends.github.io/registry/blends/acrylblends.composer/blend.yaml',
+}
+const machine = {
+  id: 'acrylblends.content-machine', name: 'Content Machine', kind: 'Blueprint', version: '0.1.3', path: 'blends/acrylblends.content-machine', license: 'MIT', category: 'media',
+  description: 'An AI video editor that adds captions, music, a title and b-roll.', runtime: 'acrylblends', origin: 'official',
+  placement: { category: 'Media', categorySlug: 'media', subcategory: 'Content creation', subcategorySlug: 'content-creation' },
+  page: 'https://acrylblends.github.io/blends/media/content-creation/acrylblends.content-machine',
+  manifest: 'https://acrylblends.github.io/registry/blends/acrylblends.content-machine/blend.yaml',
+}
+const community = {
+  id: 'inboxxobni.team-notes', name: 'Team Notes', kind: 'Blueprint', version: '0.1.0', path: 'blends/inboxxobni.team-notes', license: 'MIT', category: 'application',
+  description: 'A community test Blend.', runtime: 'acrylblends', origin: 'community', publisher: 'inboxxobni',
+  repository: 'https://github.com/inboxxobni/team-notes', ref: 'v0.1.0', source: 'github:inboxxobni/team-notes#v0.1.0',
+  placement: { category: 'Application', categorySlug: 'application', subcategory: 'Productivity', subcategorySlug: 'productivity' },
+  page: 'https://acrylblends.github.io/blends/application/productivity/inboxxobni.team-notes',
+  manifest: 'https://raw.githubusercontent.com/inboxxobni/team-notes/v0.1.0/blend.yaml',
+}
+
+describe('the shared Blends catalog both sites read', () => {
+  it('reads origin, placement, publisher and addresses, and computes links for an entry without them', () => {
+    const [composed, notes, plain] = parseBlendIndex({ formatVersion: 1, entries: [composer, community, csv] })
+    expect(composed.origin).toBe('official')
+    expect(composed.placement).toEqual({ category: 'Media', subcategory: 'Music' })
+    expect(notes.origin).toBe('community')
+    expect(notes.publisher).toBe('inboxxobni')
+    expect(notes.source).toBe('github:inboxxobni/team-notes#v0.1.0')
+    expect(blendPageUrl(notes)).toBe(community.page)
+    expect(blendManifestUrl(notes)).toBe(community.manifest)
+    expect(blendManifestUrl(plain)).toBe('https://acrylblends.github.io/registry/blends/acrylblends.csv-explorer/blend.yaml')
+    expect(blendPageUrl(plain)).toBe('https://acrylblends.github.io/blends/b/acrylblends.csv-explorer')
+  })
+
+  it('keeps a discovered Blend whose blend.yaml names no category, under its catalog placement', () => {
+    const { category: _ignored, ...withoutCategory } = community
+    const [entry] = parseBlendIndex({ formatVersion: 1, entries: [withoutCategory] })
+    expect(entry.id).toBe('inboxxobni.team-notes')
+    expect(blendCategory(entry)).toBe('Application')
+  })
+
+  it('offers the community source to acryl new, not the registry id', () => {
+    const [notes, composed] = parseBlendIndex({ formatVersion: 1, entries: [community, composer] })
+    expect(newAppCommand(notes)).toBe('npx acryl@latest new my-app --from github:inboxxobni/team-notes#v0.1.0')
+    expect(newAppCommand(composed)).toBe('npx acryl@latest new my-app --from acrylblends.composer')
+  })
+
+  it('searches music over the same fields as the registry site and finds both Blends', () => {
+    const entries = parseBlendIndex({ formatVersion: 1, entries: [composer, machine, community, gtd] })
+    expect(entries.filter(entry => blendMatches(entry, 'music', 'all')).map(entry => entry.id)).toEqual(['acrylblends.composer', 'acrylblends.content-machine'])
+    expect(blendCategory(entries[0])).toBe('Media')
+    expect(entries.filter(entry => blendMatches(entry, '', 'Media')).map(entry => entry.id)).toEqual(['acrylblends.composer', 'acrylblends.content-machine'])
+    expect(entries.filter(entry => blendMatches(entry, '', 'media')).map(entry => entry.id)).toEqual(['acrylblends.composer', 'acrylblends.content-machine'])
+    expect(entries.filter(entry => blendMatches(entry, '', 'Application')).map(entry => entry.id)).toEqual(['inboxxobni.team-notes'])
   })
 })
 

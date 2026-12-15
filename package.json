@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/check-blends-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
@@ -19,7 +19,8 @@
     "catalog:sync:acryl": "node scripts/sync-acryl-catalog.mjs && node scripts/build-market-catalog.mjs",
     "catalog:market": "node scripts/build-market-catalog.mjs",
     "updates:sync": "node scripts/sync-updates.mjs",
-    "stars:sync": "node scripts/sync-stars.mjs"
+    "stars:sync": "node scripts/sync-stars.mjs",
+    "catalog:check": "node scripts/check-blends-catalog.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

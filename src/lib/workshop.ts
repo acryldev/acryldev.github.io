@@ -744,37 +744,15 @@ export async function adminExport(token: string): Promise<string> {
   return JSON.stringify({ exportedAt: new Date().toISOString(), projects: projects.items, plugins: plugins.items, ideas: ideas.items }, null, 2)
 }
 
-// Blueprint catalogue: the existing Blends registry index plus its discovered community entries. The origin is only
-// taken from the registry's own `origin` field; an index entry without one is labelled Registry, never Official.
+// Blueprint catalogue: the generated Blends catalog (registry/catalog.json) both sites read, reviewed Blends and discovered
+// ones together. The origin is only taken from the catalog's own `origin` field; an entry without one is labelled Registry, never Official.
 
-export interface CatalogueEntry extends BlendEntry { readonly origin: 'community' | undefined }
+export type CatalogueEntry = Omit<BlendEntry, 'origin'> & { readonly origin: 'community' | undefined }
 
 export async function loadCatalogue(signal: AbortSignal): Promise<readonly CatalogueEntry[]> {
-  const official = await fetchBlendIndex(signal)
-  const entries: CatalogueEntry[] = official.map(entry => ({ ...entry, origin: undefined }))
-  try {
-    const response = await fetch(`${BLENDS_DISCOVERED}`, { signal })
-    if (response.ok) {
-      const document: unknown = await response.json()
-      const list = typeof document === 'object' && document !== null ? (document as { entries?: unknown }).entries : undefined
-      const seen = new Set(entries.map(entry => entry.id))
-      if (Array.isArray(list)) {
-        for (const item of list) {
-          const parsed = parseDiscovered(item)
-          if (parsed !== undefined && !seen.has(parsed.id)) {
-            entries.push(parsed)
-            seen.add(parsed.id)
-          }
-        }
-      }
-    }
-  } catch (cause) {
-    if (signal.aborted) throw cause
-  }
-  return entries
+  const entries = await fetchBlendIndex(signal)
+  return entries.map(entry => ({ ...entry, origin: entry.origin === 'community' ? 'community' : undefined }))
 }
-
-const BLENDS_DISCOVERED = `${BLEND_REGISTRY_BASE}discovered.json`
 
 /** Where a Blend sits in the Blends site's taxonomy, with its page and screenshot, from the registry's placement.json. */
 export interface BlendPlacement {
@@ -836,28 +814,6 @@ export async function loadPlacement(signal: AbortSignal): Promise<Placements> {
     if (signal.aborted) throw cause
   }
   return { entries: new Map(), taxonomy: [] }
-}
-
-function parseDiscovered(value: unknown): CatalogueEntry | undefined {
-  if (typeof value !== 'object' || value === null) return undefined
-  const record = value as Record<string, unknown>
-  const fields = ['id', 'name', 'kind', 'version', 'path', 'license', 'category', 'description'] as const
-  if (!fields.every(field => typeof record[field] === 'string' && record[field] !== '')) return undefined
-  if (record.origin !== 'community') return undefined
-  const runtime = record.runtime === 'acryl' || record.runtime === 'acrylblends' ? record.runtime : 'other'
-  return {
-    id: record.id as string,
-    name: record.name as string,
-    kind: record.kind as string,
-    version: record.version as string,
-    path: record.path as string,
-    license: record.license as string,
-    category: record.category as string,
-    description: record.description as string,
-    ...(typeof record.parent === 'string' && record.parent !== '' ? { parent: record.parent } : {}),
-    runtime,
-    origin: 'community',
-  }
 }
 
 // Validation: the browser checks first, PocketBase field limits check again.

@@ -9,7 +9,7 @@ import { InstallBox } from '../components/InstallBox'
 import { CopyLine } from '../components/CopyLine'
 import { DownloadButtons } from '../components/DownloadButtons'
 import { orcaRouter } from '../data/partners'
-import { blendPageUrl, fetchBlendIndex, newAppCommand, type BlendEntry } from '../lib/registries'
+import { blendCategory, blendPageUrl, fetchBlendIndex, newAppCommand, type BlendEntry } from '../lib/registries'
 
 const ways = [
   {
@@ -64,7 +64,7 @@ function BlendsPreview() {
         <article className="blend-preview" key={entry.id} style={{ ['--paint' as string]: paints[i % 3] }}>
           <a href={blendPageUrl(entry)} target="_blank" rel="noreferrer"><h3>{entry.name}</h3></a>
           <p>{entry.description}</p>
-          <span className="blend-preview-meta">{entry.category} · v{entry.version}</span>
+          <span className="blend-preview-meta">{blendCategory(entry)} · v{entry.version}</span>
           <CopyLine command={command} label={`Copy the command that creates an app from ${entry.name}`} />
         </article>
       ))}

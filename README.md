@@ -34,6 +34,10 @@ ACRYL_CATALOG_SOURCE=../awesome-deepseek-harness-plugins pnpm catalog:sync
 
 Only verified npm package commands are offered. Source-only entries remain browse-only. Package sources remain visible, and catalog inclusion is not presented as ACRYL-native compatibility. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+### Blends catalog
+
+`/blends` reads the Blends registry's generated `catalog.json` live (`https://acrylblends.github.io/registry/catalog.json`), the same file acrylblends.github.io builds and reads. It is rebuilt on every Acryl Blends deploy (push and hourly) from `registry/index.json`, `registry/discovered.json` and the taxonomy placement map, so a reviewed or discovered Blend, its placement and search results appear on both sites without copying data between them. The build runs `scripts/check-blends-catalog.mjs` first and fails when the catalog cannot be read or is malformed (`BLENDS_CATALOG_URL` overrides the address for a local check; `VITE_BLENDS_REGISTRY_BASE` points a local build at another registry copy).
+
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` builds and deploys the organization site at [acryldev.github.io](https://acryldev.github.io). The repository must retain the special `acryldev.github.io` name for this root URL. Keep the Pages custom-domain setting empty until `acryl.dev` DNS points to GitHub Pages. Only then add `public/CNAME` with `acryl.dev` and configure the Pages custom domain.

@@ -1,9 +1,13 @@
-// The two registries acryl.dev mirrors: Blends from acrylblends.github.io and Cordis plugins from cordisplugins.github.io. Both publish a static
-// `index.json` (formatVersion 1) that the acrylblends session owns; this site reads it in the browser at view time, so a new entry shows here
-// without a site rebuild. Unknown fields are ignored and malformed entries are skipped; a different formatVersion is refused.
+// The two registries acryl.dev mirrors: Blends from acrylblends.github.io and Cordis plugins from cordisplugins.github.io. The Blends site builds
+// `registry/catalog.json` (formatVersion 1) on every deploy from its index, discovered Blends and taxonomy placement, and both sites read that
+// same list (this site in the browser at view time), so a new or discovered Blend shows here without a site rebuild. Cordis plugins publish a
+// static `index.json`. Unknown fields are ignored and malformed entries are skipped; a different formatVersion is refused.
 
-export const BLEND_REGISTRY_BASE = 'https://acrylblends.github.io/registry/'
+// VITE_BLENDS_REGISTRY_BASE points a local build or check at another copy of the registry; unset, it is acrylblends.github.io.
+export const BLEND_REGISTRY_BASE = (import.meta.env.VITE_BLENDS_REGISTRY_BASE as string | undefined) ?? 'https://acrylblends.github.io/registry/'
 export const BLEND_REGISTRY_INDEX = `${BLEND_REGISTRY_BASE}index.json`
+/** The generated list both acryl.dev and acrylblends.github.io read: reviewed Blends plus the Blends found in their own repositories, each with its taxonomy placement. */
+export const BLEND_REGISTRY_CATALOG = `${BLEND_REGISTRY_BASE}catalog.json`
 export const BLEND_REGISTRY_SITE = 'https://acrylblends.github.io/blends'
 export const BLEND_REGISTRY_REPO = 'https://github.com/acrylblends'
 
@@ -19,6 +23,14 @@ const FORMAT_VERSION = 1
  */
 export type BlendRuntime = 'acrylblends' | 'acryl' | 'other'
 
+export type BlendOrigin = 'official' | 'community'
+
+/** Where a Blend sits in the Blends site's taxonomy, from its registry/catalog.json placement. */
+export interface BlendPlacement {
+  readonly category: string
+  readonly subcategory?: string
+}
+
 export interface BlendEntry {
   readonly id: string
   readonly name: string
@@ -32,6 +44,16 @@ export interface BlendEntry {
   /** The id of the Blueprint it grew from; absent for a root such as `acryl.blank`. */
   readonly parent?: string
   readonly runtime: BlendRuntime
+  readonly origin: BlendOrigin
+  /** A discovered Blend found in its own repository: its owner, the tag it is listed at and the create source. */
+  readonly publisher?: string
+  readonly repository?: string
+  readonly ref?: string
+  readonly source?: string
+  readonly placement?: BlendPlacement
+  /** Absolute addresses from the catalog; computed from the path or repository when absent. */
+  readonly page?: string
+  readonly manifest?: string
 }
 
 export type PluginCompatibility = 'Both' | 'ACRYL' | 'DSH stock'
@@ -96,12 +118,36 @@ export function parseBlendEntry(value: unknown): BlendEntry | null {
   const version = text(value.version)
   const path = text(value.path)
   const license = text(value.license)
-  const category = text(value.category)
   const description = text(value.description)
-  if (!id || !name || !kind || !version || !path || !/^blends\/[^/]+$/u.test(path) || !license || !category || !description) return null
+  if (!id || !name || !kind || !version || !path || !/^blends\/[^/]+$/u.test(path) || !license || !description) return null
   const parent = text(value.parent)
   const runtime: BlendRuntime = value.runtime === 'acrylblends' || value.runtime === 'acryl' ? value.runtime : 'other'
-  return { id, name, kind, version, path, license, category, description, ...(parent ? { parent } : {}), runtime }
+  const origin: BlendOrigin = value.origin === 'community' ? 'community' : 'official'
+  const publisher = text(value.publisher)
+  const repository = text(value.repository)
+  const ref = text(value.ref)
+  const source = text(value.source)
+  const listed = isRecord(value.placement) ? value.placement : undefined
+  const placementCategory = text(listed?.category)
+  const placementSubcategory = text(listed?.subcategory)
+  const placement: BlendPlacement | undefined = placementCategory ? { category: placementCategory, ...(placementSubcategory ? { subcategory: placementSubcategory } : {}) } : undefined
+  // A discovered Blend's blend.yaml may have no metadata.category: its placement is then the category the catalog gives it.
+  const category = text(value.category) ?? placement?.category ?? ''
+  const page = https(value.page)
+  const manifest = https(value.manifest)
+  return {
+    id, name, kind, version, path, license, category, description,
+    ...(parent ? { parent } : {}),
+    runtime,
+    origin,
+    ...(publisher ? { publisher } : {}),
+    ...(repository ? { repository } : {}),
+    ...(ref ? { ref } : {}),
+    ...(source ? { source } : {}),
+    ...(placement ? { placement } : {}),
+    ...(page ? { page } : {}),
+    ...(manifest ? { manifest } : {}),
+  }
 }
 
 const COMPATIBILITY: readonly PluginCompatibility[] = ['Both', 'ACRYL', 'DSH stock']
@@ -147,26 +193,44 @@ async function fetchIndex(url: string, signal: AbortSignal): Promise<unknown> {
 }
 
 export async function fetchBlendIndex(signal: AbortSignal): Promise<readonly BlendEntry[]> {
-  return parseBlendIndex(await fetchIndex(BLEND_REGISTRY_INDEX, signal))
+  return parseBlendIndex(await fetchIndex(BLEND_REGISTRY_CATALOG, signal))
 }
 
 export async function fetchPluginIndex(signal: AbortSignal): Promise<readonly PluginEntry[]> {
   return parsePluginIndex(await fetchIndex(PLUGIN_REGISTRY_INDEX, signal))
 }
 
-/** The URL of an entry's `blend.yaml` in the registry. */
+/** The URL of an entry's `blend.yaml`: in the registry for a reviewed Blend, in its own repository at its tag for a discovered one. */
 export function blendManifestUrl(entry: BlendEntry): string {
+  if (entry.manifest) return entry.manifest
+  if (entry.repository && entry.ref) return `${entry.repository.replace(/^https:\/\/github\.com\//, 'https://raw.githubusercontent.com/')}/${encodeURIComponent(entry.ref)}/blend.yaml`
   return `${BLEND_REGISTRY_BASE}${entry.path}/blend.yaml`
 }
 
 /** The Blend's own page on the registry's site. */
 export function blendPageUrl(entry: BlendEntry): string {
-  return `${BLEND_REGISTRY_SITE}/b/${encodeURIComponent(entry.id)}`
+  return entry.page ?? `${BLEND_REGISTRY_SITE}/b/${encodeURIComponent(entry.id)}`
 }
 
 /** The command that creates a new app from a registry Blend, or undefined for a Blend `acryl new` cannot make an app from. */
 export function newAppCommand(entry: BlendEntry): string | undefined {
-  return entry.runtime === 'acrylblends' ? `npx acryl@latest new my-app --from ${entry.id}` : undefined
+  return entry.runtime === 'acrylblends' ? `npx acryl@latest new my-app --from ${entry.source ?? entry.id}` : undefined
+}
+
+/** The taxonomy category a Blend is shown under: its placement from the catalog, else the publisher's own category. */
+export function blendCategory(entry: BlendEntry): string {
+  return entry.placement?.category ?? entry.category
+}
+
+/** The fields a Blend is searched by, the same on acrylblends.github.io: name, id, description, raw category and the taxonomy it sits in. */
+export function blendSearchFields(entry: BlendEntry): readonly (string | undefined)[] {
+  return [entry.name, entry.id, entry.description, entry.category, entry.placement?.category, entry.placement?.subcategory]
+}
+
+/** Whether a Blend matches a search query and an exact category facet; `all` means every category. */
+export function blendMatches(entry: BlendEntry, query: string, category = 'all'): boolean {
+  if (category !== 'all' && blendCategory(entry) !== category && entry.category !== category) return false
+  return matches(blendSearchFields(entry), query, '', 'all')
 }
 
 /** Text search over the fields a reader recognizes an entry by, plus one exact-match facet (category or compatibility); `all` means no facet. */

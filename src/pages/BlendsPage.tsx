@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { CopyLine } from '../components/CopyLine'
 import { Inline } from '../components/Inline'
 import {
-  BLEND_REGISTRY_INDEX, BLEND_REGISTRY_REPO, BLEND_REGISTRY_SITE, blendManifestUrl, blendPageUrl, facetCounts, fetchBlendIndex, matches, newAppCommand,
+  BLEND_REGISTRY_CATALOG, BLEND_REGISTRY_REPO, BLEND_REGISTRY_SITE, blendCategory, blendManifestUrl, blendMatches, blendPageUrl, facetCounts, fetchBlendIndex, newAppCommand,
   type BlendEntry,
 } from '../lib/registries'
 
@@ -68,9 +68,10 @@ function BlendCard({ entry, parent }: { readonly entry: BlendEntry; readonly par
           <div className="package-facts">
             <span>{entry.id}</span>
             <span className="origin-chip acryl">{entry.kind}</span>
-            <span className="type-chip">{entry.category}</span>
+            <span className="type-chip">{blendCategory(entry)}{entry.placement?.subcategory ? ` / ${entry.placement.subcategory}` : ''}</span>
             <span>v{entry.version}</span>
             <span>{entry.license}</span>
+            {entry.origin === 'community' && <span className="type-chip">Community{entry.publisher ? ` · @${entry.publisher}` : ''}</span>}
           </div>
           <div className="package-links">
             {entry.parent && <a href={`#${entry.parent}`}><GitBranch aria-hidden="true" /> grew from {parent?.name ?? entry.parent}</a>}
@@ -114,8 +115,8 @@ export function BlendsPage() {
 
   const entries = load.state === 'live' ? load.entries : []
   const byId = useMemo(() => new Map(entries.map(entry => [entry.id, entry])), [entries])
-  const categories = useMemo(() => facetCounts(entries.map(entry => entry.category)), [entries])
-  const shown = entries.filter(entry => matches([entry.name, entry.id, entry.description, entry.category], query, entry.category, category))
+  const categories = useMemo(() => facetCounts(entries.map(blendCategory)), [entries])
+  const shown = entries.filter(entry => blendMatches(entry, query, category))
   const update = (values: Partial<Record<'q' | 'category', string>>) => {
     const next = new URLSearchParams(params)
     for (const [key, value] of Object.entries(values)) {
@@ -145,9 +146,9 @@ export function BlendsPage() {
         </div>
         <div className="directory-action-bar directory-action-bar-short">
           <label className="directory-search">
-            <span className="sr-only">Filter Blends by name, id or description</span>
+            <span className="sr-only">Filter Blends by name, id, description or category</span>
             <Search aria-hidden="true" />
-            <input ref={searchInput} type="search" value={query} onChange={event => update({ q: event.target.value })} placeholder="Filter Blends by name, id or description" autoComplete="off" />
+            <input ref={searchInput} type="search" value={query} onChange={event => update({ q: event.target.value })} placeholder="Filter Blends by name, id, description or category" autoComplete="off" />
             <kbd>/</kbd>
           </label>
           <label><span className="sr-only">Filter by category</span><select value={category} onChange={event => update({ category: event.target.value })}><option value="all">All categories</option>{categories.map(item => <option value={item.value} key={item.value}>{item.value} ({item.count})</option>)}</select></label>
@@ -156,7 +157,7 @@ export function BlendsPage() {
 
         <div className="registry-status" role="status" aria-live="polite">
           <span className={load.state === 'live' ? 'live' : load.state}><i /> {load.state === 'live' ? 'Live Blend registry' : load.state === 'loading' ? 'Reading the registry' : 'Registry unavailable'}</span>
-          <a href={BLEND_REGISTRY_INDEX} target="_blank" rel="noreferrer">index.json</a>
+          <a href={BLEND_REGISTRY_CATALOG} target="_blank" rel="noreferrer">catalog.json</a>
           {load.state === 'failed' && <span title={load.reason}>{load.reason}</span>}
         </div>
 
