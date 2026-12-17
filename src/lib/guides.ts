@@ -55,15 +55,17 @@ export const start: Guide = {
       title: '1. Check what you need',
       body: [
         'Node.js 22.19 or newer (or 24), npm and git. macOS, Windows and Linux all work.',
+        'On macOS or Linux with Homebrew, `brew install acryl` installs the `acryl` command (`brew upgrade acryl` updates it; [formula](https://formulae.brew.sh/formula/acryl)); then `acryl` replaces `npx acryl@latest` below.',
         'The launcher checks this for you: open it and pick Check this machine.',
       ],
-      code: [{ lines: ['node --version', 'npx acryl@latest'] }],
+      code: [{ lines: ['node --version', 'brew install acryl                      # macOS or Linux with Homebrew', 'npx acryl@latest'] }],
     },
     {
       id: 'first-app',
       title: '2. Make your first app',
       body: [
         'An app is a folder. `acryl new` writes it, with the agent, the frame and a first page, and makes it its own git repository.',
+        'Installed with Homebrew, run `acryl new my-app`; without it, `npx acryl@latest new my-app` runs the same command.',
       ],
       code: [{ lines: ['npx acryl@latest new my-app', 'cd my-app', 'npm install'] }],
     },
@@ -221,7 +223,8 @@ export const reference: Guide = {
       id: 'cli',
       title: 'acryl',
       code: [{ lines: [
-        'npx acryl@latest                          # the launcher: every step, no commands to remember',
+        'brew install acryl                        # macOS or Linux with Homebrew; brew upgrade acryl updates it',
+        'npx acryl@latest                          # or without installing: the launcher, every step, no commands to remember',
         'acryl new <dir> [--from <id | folder | git URL>]',
         'acryl save [-m <message>]          # commit the app and push it',
         'acryl plugin pull <source>         # store:<name>, github:<owner>/<repo>[@version], npm:<name>',
@@ -306,7 +309,7 @@ export const reference: Guide = {
         'Node version: apps need Node 22.19+ or 24; `node --version` tells you which you have.',
         'Port in use: another app holds it; stop that app, or set `ACRYLBLENDS_PORT`.',
         'Desktop will not open: run `npm install` in the app first; it brings the Electron the window runs in.',
-        'Anything else: `npx acryl@latest` > Check this machine, then open an issue at github.com/acryldev/acryl with what it printed.',
+        'Anything else: `npx acryl@latest` (or `acryl`, installed with `brew install acryl` on macOS or Linux) > Check this machine, then open an issue at github.com/acryldev/acryl with what it printed.',
       ],
     },
   ],
@@ -320,8 +323,8 @@ export const vision: Guide = {
   intro: 'A small core, a framework on top, and apps on top of that, including ADE. Each line says whether it is shipped, being built or planned.',
   sections: [
     { id: 'framework', title: 'The framework: apps from plugins', status: 'shipped', body: ['Blank apps, Blends from the registry, plugins built by an agent into a running app, plugin sharing, versions, Web and Desktop.'] },
-    { id: 'launcher', title: 'The launcher: ACRYL Control Center', status: 'shipped', body: ['`npx acryl@latest`: ACRYL Control Center in a terminal, `npx acryl@latest --gui` in a window, `npx acryl@latest --web` in the browser; also a download for macOS, Windows and Linux.'] },
-    { id: 'ade', title: 'ADE, the agentic development environment', status: 'shipped', body: ['One app on the platform: workspace, terminals, any coding agent. `npx acryl@latest ade` opens it; installers for macOS, Windows and Linux are in its releases; the Blend `acryl.ade` makes your own copy.'] },
+    { id: 'launcher', title: 'The launcher: ACRYL Control Center', status: 'shipped', body: ['`npx acryl@latest`: ACRYL Control Center in a terminal, `npx acryl@latest --gui` in a window, `npx acryl@latest --web` in the browser; also `brew install acryl` on macOS or Linux (Homebrew formula: https://formulae.brew.sh/formula/acryl) and a download for macOS, Windows and Linux.'] },
+    { id: 'ade', title: 'ADE, the agentic development environment', status: 'shipped', body: ['One app on the platform: workspace, terminals, any coding agent. `npx acryl@latest ade` (or `acryl ade` after `brew install acryl`) opens it; installers for macOS, Windows and Linux are in its releases; the Blend `acryl.ade` makes your own copy.'] },
     { id: 'core', title: 'A lightweight core with no built-in agent', status: 'building', body: ['`@acryl/core`: the Host, the plugin loader and the door, with the agent as an optional driver plugin.'] },
     { id: 'tui', title: 'A terminal surface for apps', status: 'planned', body: ['The third surface next to Web and Desktop.'] },
     { id: 'one-file', title: 'One-file desktop apps', status: 'planned', body: ['An app packed as a single installable desktop file.'] },
