@@ -137,7 +137,7 @@ export function webboxesStartUrl(entry: {
 /** Control Center's store page: where a visitor goes when the acryl:// link had no handler to open (T111). */
 export const CONTROL_CENTER_DOWNLOAD = 'https://acrylblends.github.io/blends/b/acryl.control-center'
 /** How long a click on an acryl:// link waits for the browser to hand it to Control Center before the fallback runs. */
-export const CONTROL_CENTER_FALLBACK_MS = 2000
+export const CONTROL_CENTER_FALLBACK_MS = 3000
 const CONTROL_CENTER_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/
 
 /**

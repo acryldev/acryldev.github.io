@@ -157,7 +157,7 @@ describe('Open in Control Center (T111)', () => {
   test("falls back to Control Center's download page only when the page is still focused after the timeout", () => {
     const idle = fakeScope()
     armControlCenterFallback(idle.scope)
-    expect(idle.state.timeoutMs).toBe(2000)
+    expect(idle.state.timeoutMs).toBe(3000)
     idle.fireTimer()
     expect(idle.state.went).toEqual([CONTROL_CENTER_DOWNLOAD])
     expect(CONTROL_CENTER_DOWNLOAD).toBe('https://acrylblends.github.io/blends/b/acryl.control-center')
