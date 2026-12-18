@@ -28,7 +28,11 @@ export type BlendOrigin = 'official' | 'community'
 /** Where a Blend sits in the Blends site's taxonomy, from its registry/catalog.json placement. */
 export interface BlendPlacement {
   readonly category: string
+  readonly categorySlug?: string
   readonly subcategory?: string
+  readonly subcategorySlug?: string
+  readonly page?: string
+  readonly screenshot?: string
 }
 
 export interface BlendEntry {
@@ -54,6 +58,31 @@ export interface BlendEntry {
   /** Absolute addresses from the catalog; computed from the path or repository when absent. */
   readonly page?: string
   readonly manifest?: string
+  readonly screenshot?: string
+  /** A starter for the earlier ACRYL app that is still being converted; no listing offers a way to start from it. */
+  readonly status?: 'converting'
+}
+
+/** One subcategory in the registry's taxonomy, from the catalog's `taxonomy` list. */
+export interface BlendTaxonomySub {
+  readonly name: string
+  readonly slug: string
+  readonly page?: string
+}
+
+/** One category in the registry's taxonomy, in the registry's own order. */
+export interface BlendTaxonomyCategory {
+  readonly number: number
+  readonly name: string
+  readonly slug: string
+  readonly page?: string
+  readonly subs: readonly BlendTaxonomySub[]
+}
+
+/** The generated catalog both sites read: the entries and the full software taxonomy. */
+export interface BlendCatalog {
+  readonly entries: readonly BlendEntry[]
+  readonly taxonomy: readonly BlendTaxonomyCategory[]
 }
 
 export type PluginCompatibility = 'Both' | 'ACRYL' | 'DSH stock'
@@ -129,12 +158,25 @@ export function parseBlendEntry(value: unknown): BlendEntry | null {
   const source = text(value.source)
   const listed = isRecord(value.placement) ? value.placement : undefined
   const placementCategory = text(listed?.category)
+  const placementCategorySlug = text(listed?.categorySlug)
   const placementSubcategory = text(listed?.subcategory)
-  const placement: BlendPlacement | undefined = placementCategory ? { category: placementCategory, ...(placementSubcategory ? { subcategory: placementSubcategory } : {}) } : undefined
+  const placementSubcategorySlug = text(listed?.subcategorySlug)
+  const placementPage = https(listed?.page)
+  const placementScreenshot = https(listed?.screenshot)
+  const placement: BlendPlacement | undefined = placementCategory ? {
+    category: placementCategory,
+    ...(placementCategorySlug ? { categorySlug: placementCategorySlug } : {}),
+    ...(placementSubcategory ? { subcategory: placementSubcategory } : {}),
+    ...(placementSubcategorySlug ? { subcategorySlug: placementSubcategorySlug } : {}),
+    ...(placementPage ? { page: placementPage } : {}),
+    ...(placementScreenshot ? { screenshot: placementScreenshot } : {}),
+  } : undefined
   // A discovered Blend's blend.yaml may have no metadata.category: its placement is then the category the catalog gives it.
   const category = text(value.category) ?? placement?.category ?? ''
   const page = https(value.page)
   const manifest = https(value.manifest)
+  const screenshot = https(value.screenshot)
+  const status = value.status === 'converting' ? 'converting' as const : undefined
   return {
     id, name, kind, version, path, license, category, description,
     ...(parent ? { parent } : {}),
@@ -147,6 +189,8 @@ export function parseBlendEntry(value: unknown): BlendEntry | null {
     ...(placement ? { placement } : {}),
     ...(page ? { page } : {}),
     ...(manifest ? { manifest } : {}),
+    ...(screenshot ? { screenshot } : {}),
+    ...(status ? { status } : {}),
   }
 }
 
@@ -178,8 +222,37 @@ export function parsePluginEntry(value: unknown): PluginEntry | null {
   return { id, name, description, category, compatibility, publisher, repo, page, acrylPackage: value.acrylPackage, provides, consumes, ...(release ? { release } : {}) }
 }
 
+/** The registry's full software taxonomy from the catalog's `taxonomy` list; malformed categories and subcategories are skipped. */
+export function parseBlendTaxonomy(document: unknown): readonly BlendTaxonomyCategory[] {
+  if (!isRecord(document) || !Array.isArray(document.taxonomy)) return []
+  return document.taxonomy.flatMap((item, index): readonly BlendTaxonomyCategory[] => {
+    if (!isRecord(item)) return []
+    const name = text(item.name)
+    const slug = text(item.slug)
+    if (!name || !slug) return []
+    const subs = (Array.isArray(item.subs) ? item.subs : []).flatMap((sub): readonly BlendTaxonomySub[] => {
+      if (!isRecord(sub)) return []
+      const subName = text(sub.name)
+      const subSlug = text(sub.slug)
+      if (!subName || !subSlug) return []
+      const page = https(sub.page)
+      return [{ name: subName, slug: subSlug, ...(page ? { page } : {}) }]
+    })
+    const number = typeof item.number === 'number' && Number.isInteger(item.number) && item.number > 0 ? item.number : index + 1
+    const page = https(item.page)
+    return [{ number, name, slug, ...(page ? { page } : {}), subs }]
+  })
+}
+
+export function parseBlendCatalog(document: unknown): BlendCatalog {
+  return {
+    entries: entriesOf(document).map(parseBlendEntry).filter((entry): entry is BlendEntry => entry !== null),
+    taxonomy: parseBlendTaxonomy(document),
+  }
+}
+
 export function parseBlendIndex(document: unknown): readonly BlendEntry[] {
-  return entriesOf(document).map(parseBlendEntry).filter((entry): entry is BlendEntry => entry !== null)
+  return parseBlendCatalog(document).entries
 }
 
 export function parsePluginIndex(document: unknown): readonly PluginEntry[] {
@@ -192,19 +265,33 @@ async function fetchIndex(url: string, signal: AbortSignal): Promise<unknown> {
   return response.json()
 }
 
+export async function fetchBlendCatalog(signal: AbortSignal): Promise<BlendCatalog> {
+  return parseBlendCatalog(await fetchIndex(BLEND_REGISTRY_CATALOG, signal))
+}
+
 export async function fetchBlendIndex(signal: AbortSignal): Promise<readonly BlendEntry[]> {
-  return parseBlendIndex(await fetchIndex(BLEND_REGISTRY_CATALOG, signal))
+  return (await fetchBlendCatalog(signal)).entries
 }
 
 export async function fetchPluginIndex(signal: AbortSignal): Promise<readonly PluginEntry[]> {
   return parsePluginIndex(await fetchIndex(PLUGIN_REGISTRY_INDEX, signal))
 }
 
+/** Where one file of an entry is served: from the registry for a reviewed Blend, from its own repository at its tag for a discovered one. */
+export function blendFileUrl(entry: BlendEntry, file: string): string {
+  if (entry.repository && entry.ref) return `${entry.repository.replace(/^https:\/\/github\.com\//, 'https://raw.githubusercontent.com/')}/${encodeURIComponent(entry.ref)}/${file}`
+  return `${BLEND_REGISTRY_BASE}${entry.path}/${file}`
+}
+
 /** The URL of an entry's `blend.yaml`: in the registry for a reviewed Blend, in its own repository at its tag for a discovered one. */
 export function blendManifestUrl(entry: BlendEntry): string {
   if (entry.manifest) return entry.manifest
-  if (entry.repository && entry.ref) return `${entry.repository.replace(/^https:\/\/github\.com\//, 'https://raw.githubusercontent.com/')}/${encodeURIComponent(entry.ref)}/blend.yaml`
-  return `${BLEND_REGISTRY_BASE}${entry.path}/blend.yaml`
+  return blendFileUrl(entry, 'blend.yaml')
+}
+
+/** The first-page screenshot of a Blend, or the conventional screenshot.png when the catalog carries no address. */
+export function blendScreenshotUrl(entry: BlendEntry): string {
+  return entry.screenshot ?? entry.placement?.screenshot ?? blendFileUrl(entry, 'docs/screenshot.png')
 }
 
 /** The Blend's own page on the registry's site. */

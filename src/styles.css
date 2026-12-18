@@ -7,10 +7,23 @@
   --font-mono: 'DM Mono', ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
   --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-muted: var(--code-muted);
+  --color-code-border: var(--code-border);
+  --color-overlay: var(--overlay);
 }
 
 :root {
@@ -19,13 +32,23 @@
   --foreground: oklch(0.18 0.016 240);
   --card: oklch(0.995 0.002 230);
   --surface: oklch(0.965 0.006 230);
+  --primary: oklch(0.2 0.018 240);
+  --primary-foreground: oklch(0.985 0.003 230);
   --muted: oklch(0.94 0.008 230);
   --muted-foreground: oklch(0.49 0.018 240);
   --border: oklch(0.86 0.012 230);
+  --input: oklch(0.82 0.014 230);
+  --ring: oklch(0.55 0.12 205);
   --line-strong: oklch(0.76 0.014 230);
   --inverted-line: oklch(1 0 0 / .18);
   --accent: oklch(0.89 0.16 190);
   --accent-foreground: oklch(0.48 0.14 205);
+  --success: oklch(0.53 0.13 155);
+  --code: oklch(0.16 0.018 240);
+  --code-foreground: oklch(0.92 0.02 210);
+  --code-muted: oklch(0.68 0.02 225);
+  --code-border: oklch(0.3 0.02 235);
+  --overlay: oklch(0.12 0.02 240 / 0.72);
   --spectrum-start: oklch(0.72 0.18 200);
   --spectrum-mid: oklch(0.7 0.2 320);
   --spectrum-end: oklch(0.82 0.19 95);
@@ -42,26 +65,40 @@
   --foreground: oklch(0.94 0.008 230);
   --card: oklch(0.195 0.015 240);
   --surface: oklch(0.205 0.016 240);
+  --primary: oklch(0.88 0.02 230);
+  --primary-foreground: oklch(0.16 0.016 240);
   --muted: oklch(0.26 0.018 238);
   --muted-foreground: oklch(0.66 0.018 230);
   --border: oklch(0.3 0.016 236);
+  --input: oklch(0.34 0.018 236);
+  --ring: oklch(0.62 0.14 205);
   --line-strong: oklch(0.4 0.018 236);
   --inverted-line: oklch(0.16 0.014 240 / .2);
   --accent: oklch(0.32 0.09 195);
   --accent-foreground: oklch(0.82 0.14 195);
+  --success: oklch(0.65 0.14 155);
+  --code: oklch(0.12 0.016 240);
+  --code-foreground: oklch(0.9 0.02 210);
+  --code-muted: oklch(0.55 0.02 225);
+  --code-border: oklch(0.28 0.02 235);
+  --overlay: oklch(0.05 0.02 240 / 0.72);
   --spectrum-start: oklch(0.75 0.18 200);
   --spectrum-mid: oklch(0.72 0.2 320);
   --spectrum-end: oklch(0.84 0.19 95);
 }
 
-* { box-sizing: border-box; border-color: var(--border); }
-html { scroll-behavior: smooth; }
-body { min-width: 320px; margin: 0; background: var(--background); color: var(--foreground); }
-a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-button { color: inherit; }
-svg { width: 18px; height: 18px; stroke-width: 1.5; }
+.blends-page { --radius-sm: .125rem; --radius-md: .25rem; --radius-lg: .375rem; --radius-xl: .5rem; }
+.blends-page svg[width], .blends-page svg[height] { width: revert; height: revert; }
+@layer base {
+  * { box-sizing: border-box; border-color: var(--border); }
+  html { scroll-behavior: smooth; }
+  body { min-width: 320px; margin: 0; background: var(--background); color: var(--foreground); }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { color: inherit; }
+  svg { width: 18px; height: 18px; stroke-width: 1.5; }
+}
 ::selection { background: var(--accent); color: var(--foreground); }
 :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
 .page-width { width: min(var(--page), calc(100% - 48px)); margin-inline: auto; }

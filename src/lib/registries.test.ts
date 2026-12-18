@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blendCategory, blendManifestUrl, blendMatches, blendPageUrl, facetCounts, matches, newAppCommand, parseBlendIndex, parsePluginIndex } from './registries'
+import { blendCategory, blendFileUrl, blendManifestUrl, blendMatches, blendPageUrl, blendScreenshotUrl, facetCounts, matches, newAppCommand, parseBlendCatalog, parseBlendIndex, parseBlendTaxonomy, parsePluginIndex } from './registries'
 
 // Real entries from the two live indexes (2026-10-19), shortened.
 const gtd = { id: 'acryl.gtd', name: 'GTD Planner', kind: 'Blueprint', version: '0.1.0', path: 'blends/acryl.gtd', license: 'MIT', category: 'productivity', description: 'Getting Things Done.', parent: 'acryl.blank', runtime: 'acryl' }
@@ -89,7 +89,7 @@ describe('the shared Blends catalog both sites read', () => {
   it('reads origin, placement, publisher and addresses, and computes links for an entry without them', () => {
     const [composed, notes, plain] = parseBlendIndex({ formatVersion: 1, entries: [composer, community, csv] })
     expect(composed.origin).toBe('official')
-    expect(composed.placement).toEqual({ category: 'Media', subcategory: 'Music' })
+    expect(composed.placement).toEqual({ category: 'Media', categorySlug: 'media', subcategory: 'Music', subcategorySlug: 'music' })
     expect(notes.origin).toBe('community')
     expect(notes.publisher).toBe('inboxxobni')
     expect(notes.source).toBe('github:inboxxobni/team-notes#v0.1.0')
@@ -131,5 +131,43 @@ describe('filtering', () => {
 
   it('counts facets, most common first', () => {
     expect(facetCounts(['tools', 'providers', 'tools'])).toEqual([{ value: 'tools', count: 2 }, { value: 'providers', count: 1 }])
+  })
+})
+
+const taxonomy = [
+  { number: 1, name: 'System', slug: 'system', page: 'https://acrylblends.github.io/blends/system', subs: [{ name: 'Operating systems', slug: 'operating-systems', page: 'https://acrylblends.github.io/blends/system/operating-systems' }, { name: 'Kernels', slug: 'kernels' }] },
+  { number: 2, name: 'Application', slug: 'application', subs: [] },
+  { name: 'Bad', slug: '' },
+]
+
+describe('the shared Blends catalog', () => {
+  it('reads the full taxonomy in order from the catalog, skipping malformed categories and subcategories', () => {
+    const parsed = parseBlendTaxonomy({ formatVersion: 1, entries: [], taxonomy: [...taxonomy, { number: 3, name: 'Media', slug: 'media', subs: [{ name: 'Music', slug: 'music' }, { name: '', slug: 'x' }, null] }, null] })
+    expect(parsed.map(category => [category.number, category.name, category.slug])).toEqual([[1, 'System', 'system'], [2, 'Application', 'application'], [3, 'Media', 'media']])
+    expect(parsed[0]?.subs).toEqual([{ name: 'Operating systems', slug: 'operating-systems', page: 'https://acrylblends.github.io/blends/system/operating-systems' }, { name: 'Kernels', slug: 'kernels' }])
+    expect(parsed[2]?.subs).toEqual([{ name: 'Music', slug: 'music' }])
+    expect(parseBlendTaxonomy(null)).toEqual([])
+    expect(parseBlendTaxonomy({ formatVersion: 1, entries: [] })).toEqual([])
+  })
+
+  it('parses entries and taxonomy together, and accepts an old catalog without a taxonomy', () => {
+    const catalog = parseBlendCatalog({ formatVersion: 1, entries: [csv], taxonomy: taxonomy.slice(0, 2) })
+    expect(catalog.entries.map(entry => entry.id)).toEqual(['acrylblends.csv-explorer'])
+    expect(catalog.taxonomy.map(category => category.slug)).toEqual(['system', 'application'])
+    expect(parseBlendCatalog({ formatVersion: 1, entries: [csv] }).taxonomy).toEqual([])
+  })
+
+  it('keeps the entry screenshot and converting status, and builds file and screenshot addresses', () => {
+    const withScreenshot = { ...csv, screenshot: 'https://acrylblends.github.io/registry/blends/acrylblends.csv-explorer/docs/screenshot.png' }
+    const converting = { ...csv, id: 'acryl.legacy', runtime: 'acryl', status: 'converting' }
+    const [shot, legacy] = parseBlendIndex({ formatVersion: 1, entries: [withScreenshot, converting] })
+    expect(shot?.screenshot).toBe(withScreenshot.screenshot)
+    expect(blendScreenshotUrl(shot!)).toBe(withScreenshot.screenshot)
+    expect(legacy?.status).toBe('converting')
+    expect(blendScreenshotUrl(legacy!)).toBe('https://acrylblends.github.io/registry/blends/acrylblends.csv-explorer/docs/screenshot.png')
+    expect(blendFileUrl(shot!, 'docs/screenshots.json')).toBe('https://acrylblends.github.io/registry/blends/acrylblends.csv-explorer/docs/screenshots.json')
+    const [notes] = parseBlendIndex({ formatVersion: 1, entries: [community] })
+    expect(blendFileUrl(notes!, 'docs/screenshots.json')).toBe('https://raw.githubusercontent.com/inboxxobni/team-notes/v0.1.0/docs/screenshots.json')
+    expect(blendScreenshotUrl(notes!)).toBe('https://raw.githubusercontent.com/inboxxobni/team-notes/v0.1.0/docs/screenshot.png')
   })
 })
