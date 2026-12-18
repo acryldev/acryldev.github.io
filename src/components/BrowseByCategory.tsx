@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import { BLEND_REGISTRY_SITE, type BlendTaxonomyCategory } from '../lib/registries'
 
-/** Where a Blend's author publishes it: the registry's guide. */
-export const PUBLISH_BLEND_URL = 'https://acrylblends.github.io/docs/blends/building-and-publishing/publish-to-acrylblends'
+/** Where a Blend's author publishes it: a pull request to the registry repository, or automatic discovery by its README. */
+export const PUBLISH_BLEND_URL = 'https://github.com/acrylblends/acrylblends'
 
 /** The software taxonomy the registry is organized around; a category with no Blend yet is still a real address, and says so. */
 export function BrowseByCategory({ taxonomy }: { readonly taxonomy: readonly BlendTaxonomyCategory[] }) {

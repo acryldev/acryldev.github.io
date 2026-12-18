@@ -105,7 +105,7 @@ describe('the Blends page', () => {
     expect(categories[2]?.textContent).toContain('Media')
     expect(categories[2]?.textContent).toContain('Music · Graphics')
     expect(categories[0]?.getAttribute('href')).toBe('https://acrylblends.github.io/blends/system')
-    expect(screen.getByRole('link', { name: /Publish here/ }).getAttribute('href')).toContain('/docs/blends/building-and-publishing/publish-to-acrylblends')
+    expect(screen.getByRole('link', { name: /Publish here/ }).getAttribute('href')).toBe('https://github.com/acrylblends/acrylblends')
 
     expect(byTest('blend-store-origin-all').textContent).toBe('All (55)')
     expect(byTest('blend-store-origin-official').textContent).toBe('Official (54)')
