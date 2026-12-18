@@ -133,3 +133,66 @@ export function webboxesStartUrl(entry: {
   if (!BLEND_ID.test(entry.id)) return undefined
   return `https://webboxes.ai/dashboard/webboxes?blend=${encodeURIComponent(entry.id)}`
 }
+
+/** Control Center's store page: where a visitor goes when the acryl:// link had no handler to open (T111). */
+export const CONTROL_CENTER_DOWNLOAD = 'https://acrylblends.github.io/blends/b/acryl.control-center'
+/** How long a click on an acryl:// link waits for the browser to hand it to Control Center before the fallback runs. */
+export const CONTROL_CENTER_FALLBACK_MS = 2000
+const CONTROL_CENTER_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/
+
+/**
+ * The "Open in Control Center" link (T111): `acryl://blend/<registry id>`, which Control Center validates against the registry before it shows
+ * anything. Undefined when Control Center cannot start the entry (not an acrylblends app, still converting, an id it cannot take, or a
+ * Community Blend without a GitHub repository).
+ */
+export function controlCenterLinkUrl(entry: {
+  readonly id: string
+  readonly origin: StoreOrigin
+  readonly runtime?: string
+  readonly repository?: string
+  readonly status?: string
+}): string | undefined {
+  if (entry.runtime !== 'acrylblends' || entry.status === 'converting') return undefined
+  if (!CONTROL_CENTER_ID.test(entry.id)) return undefined
+  if (entry.origin === 'community' && (entry.repository === undefined || !GITHUB_REPO_URL.test(entry.repository))) return undefined
+  return `acryl://blend/${entry.id}`
+}
+
+/** What the page needs to watch one protocol launch: the real window and document in the browser, a stub in tests. */
+export interface ProtocolLaunchScope {
+  readonly onBlur: (listener: () => void) => () => void
+  readonly onHidden: (listener: () => void) => () => void
+  readonly isActive: () => boolean
+  readonly go: (url: string) => void
+  readonly setTimer: (fn: () => void, ms: number) => () => void
+}
+
+/**
+ * After a left click on an acryl:// link: if the browser handed it to Control Center, the page loses focus or becomes hidden and nothing
+ * else happens. If the page is still focused after the timeout, no handler took it, so the browser goes to Control Center's download page.
+ * Returns a cancel function.
+ */
+export function armControlCenterFallback(
+  scope: ProtocolLaunchScope,
+  download: string = CONTROL_CENTER_DOWNLOAD,
+  timeoutMs: number = CONTROL_CENTER_FALLBACK_MS,
+): () => void {
+  let away = false
+  let finished = false
+  const leave = () => { away = true }
+  const stopBlur = scope.onBlur(leave)
+  const stopHidden = scope.onHidden(leave)
+  const stopTimer = scope.setTimer(() => {
+    finished = true
+    stopBlur()
+    stopHidden()
+    if (!away && scope.isActive()) scope.go(download)
+  }, timeoutMs)
+  return () => {
+    if (finished) return
+    finished = true
+    stopTimer()
+    stopBlur()
+    stopHidden()
+  }
+}

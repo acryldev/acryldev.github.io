@@ -17,6 +17,7 @@ import {
   type StoreSearch,
 } from '../lib/blend-store'
 import { PromptCopyButton } from './PromptCopyButton'
+import { OpenInControlCenter } from './OpenInControlCenter'
 
 /** How many cards the store shows before "Show more"; a filter or a search starts again at the first page. */
 const PAGE_SIZE = 48
@@ -207,7 +208,10 @@ function StoreCard({ item, taxonomy, onCategory }: { readonly item: Placed<Blend
         <PromptCopyButton id={entry.id} name={entry.name} className="w-full" />
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           <a href={detail} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent-foreground">View <ArrowRight size={15} aria-hidden="true" /></a>
-          {href && <a href={href} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-85">Run on WebBoxes.ai</a>}
+          <div className="flex flex-wrap items-center gap-2">
+            <OpenInControlCenter entry={entry} />
+            {href && <a href={href} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-85">Run on WebBoxes.ai</a>}
+          </div>
         </div>
       </div>
     </article>
