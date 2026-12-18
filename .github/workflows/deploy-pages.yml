@@ -3,6 +3,10 @@ name: Deploy acryl.dev
 on:
   push:
     branches: [main]
+  # Sent by acrylblends.github.io after it deploys a changed registry catalog, so a new Blend reaches acryl.dev without waiting.
+  repository_dispatch:
+    types: [blends-registry-updated]
+  # The 15-minute fallback refresh (npm packages, Updates, stars, catalog check and deploy) stays in place.
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
