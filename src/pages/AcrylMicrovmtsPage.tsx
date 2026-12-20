@@ -83,7 +83,7 @@ const ideas = [
 
 const inside = [
   { icon: KeyRound, title: 'Your vault', body: 'Your logins, notes and keys, in folders, with copy buttons. Locked with one master password that only you know.' },
-  { icon: Bot, title: 'Optional: a keeper for your AI agents', body: 'Off until you turn it on in Settings. Then an agent can use a key for one job without ever seeing it: the app (its "broker") adds the key to allowed requests only, and you decide what each agent may do.' },
+  { icon: Bot, title: 'Optional: a keeper for your AI agents', body: 'Off until you turn on "Let AI agents use selected keys" in Settings. Then an agent can use a key for one job without ever seeing it: the app (its "broker") adds the key to allowed requests only, and you decide what each agent may do.' },
   { icon: Lock, title: 'Locked before it is saved', body: 'Your master password never leaves your computer and is never stored. Items are encrypted here first, so a stolen file shows only scrambled data. (This is called zero-knowledge encryption.)' },
   { icon: Box, title: 'Sealed from other programs', body: 'Where your computer allows it (a Mac with an Apple chip, or Linux), the vault runs inside a tiny sealed computer (a "microVM"), so other programs cannot reach into it. Where it does not, the app says so plainly.' },
   { icon: ShieldCheck, title: 'Every use is written down', body: 'The Activity page lists each time an agent used a key and each time it was refused, signed so that nobody can change the list quietly.' },
@@ -195,7 +195,7 @@ export function AcrylMicrovmtsPage() {
 
           <article className="way-card" id="agent">
             <h3>2. Let your AI agent do it</h3>
-            <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app and opens it, so you can choose your password. It never asks for your password. Agent access is off until you turn it on in Settings.</p>
+            <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app and opens it, so you can choose your password. It never asks for your password. Agent access is off until you turn on "Let AI agents use selected keys" in Settings.</p>
             <AgentPromptBox />
             <p className="agent-links">The guide the prompt points to: <a href="/acrylmicrovmts/install.md">install.md</a> · <a href="/acrylmicrovmts/llms.txt">llms.txt</a></p>
           </article>
@@ -258,7 +258,7 @@ export function AcrylMicrovmtsPage() {
           <li>
             <span className="vault-step-num">03</span>
             <h3>Connect what you use</h3>
-            <p>In a Bitwarden app, choose a self-hosted server and paste the address from the app's Settings. To let an AI agent use a key, turn agents on in Settings first: they are off until you do.</p>
+            <p>In a Bitwarden app, choose a self-hosted server and paste the address from the app's Settings. To let an AI agent use a key, turn on "Let AI agents use selected keys" in Settings first: agents are off until you do.</p>
             <ul className="vault-step-links">
               <li><a href={vaultBitwarden} target="_blank" rel="noreferrer">Use with Bitwarden <ArrowUpRight aria-hidden="true" /></a></li>
               <li><a href={vaultAgents} target="_blank" rel="noreferrer">Connect an agent <ArrowUpRight aria-hidden="true" /></a></li>
