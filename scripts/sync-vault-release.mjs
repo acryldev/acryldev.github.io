@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// The installers' list is written beside the site (public/acrylmicrovmts/release.json) at every build, and the build runs every 15 minutes, so the page
+// does not have to ask GitHub's API from every visitor's browser (it allows 60 questions an hour per network address, and a shared address runs out).
+// The first repository whose latest release has installers wins. A GitHub that cannot be reached leaves no file, and the page then asks for itself.
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+export const REPOSITORIES = ['acryldev/acrylmicrovmts', 'acrylblends/11-acryl-vault']
+const SUFFIXES = ['mac-arm64.dmg', 'mac-x64.dmg', 'win-x64.exe', 'linux-x64.deb', 'linux-x64.tar.gz']
+
+/** The release document the page reads, from GitHub's latest-release answer; null when it has none of the installers. */
+export function releaseDocument(repository, body) {
+  const assets = (body?.assets ?? [])
+    .filter((asset) => SUFFIXES.some((suffix) => String(asset.name).endsWith(suffix)))
+    .map((asset) => ({ name: asset.name, size: asset.size, browser_download_url: asset.browser_download_url }))
+  return assets.length === 0 ? null : { repository, tag: body.tag_name ?? '', assets }
+}
+
+export async function latest(fetchImpl = fetch, token = process.env.GITHUB_TOKEN, repositories = REPOSITORIES) {
+  for (const repository of repositories) {
+    const response = await fetchImpl(`https://api.github.com/repos/${repository}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (response.status === 404) continue
+    if (!response.ok) throw new Error(`${repository} answered ${response.status}`)
+    const document = releaseDocument(repository, await response.json())
+    if (document) return document
+  }
+  return null
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const target = join(root, 'public/acrylmicrovmts/release.json')
+  try {
+    const document = await latest()
+    await mkdir(dirname(target), { recursive: true })
+    await writeFile(target, `${JSON.stringify(document ?? { repository: null, tag: '', assets: [] })}\n`)
+    console.log(document ? `vault release: ${document.repository} ${document.tag} (${document.assets.length} installers)` : 'vault release: no installers published yet')
+  } catch (cause) {
+    // not fatal: the page asks GitHub itself when this file is missing
+    console.warn(`vault release: ${cause instanceof Error ? cause.message : String(cause)}; the page will ask GitHub itself`)
+  }
+}

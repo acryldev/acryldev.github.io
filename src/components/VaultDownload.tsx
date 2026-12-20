@@ -13,7 +13,7 @@ import {
   type Release,
 } from '../lib/vault-release'
 
-type Load = { readonly state: 'loading' } | { readonly state: 'none' } | { readonly state: 'ready'; readonly release: Release; readonly os: Os | ''; readonly arch: Arch }
+type Load = { readonly state: 'loading' } | { readonly state: 'none' } | { readonly state: 'unavailable' } | { readonly state: 'ready'; readonly release: Release; readonly os: Os | ''; readonly arch: Arch }
 
 /** The latest release and the visitor's computer: its system from the browser's words, and on a Mac the chip when the browser will say it. */
 function useRelease(): Load {
@@ -25,8 +25,8 @@ function useRelease(): Load {
     void Promise.all([
       fetchLatestRelease(),
       os === 'mac' && hints ? hints.getHighEntropyValues(['architecture']).then((values): Arch => (values.architecture === 'x86' ? 'x86' : values.architecture === 'arm' ? 'arm' : '')).catch((): Arch => '') : Promise.resolve<Arch>(''),
-    ]).then(([release, arch]) => {
-      if (live) setLoad(release ? { state: 'ready', release, os, arch } : { state: 'none' })
+    ]).then(([answer, arch]) => {
+      if (live) setLoad(answer.state === 'ready' ? { state: 'ready', release: answer.release, os, arch } : { state: answer.state })
     })
     return () => { live = false }
   }, [])
@@ -38,27 +38,35 @@ export function VaultHeroDownload() {
   const load = useRelease()
   if (load.state === 'ready') {
     const { main } = mainInstaller(installersOf({ assets: load.release.assets }), load.os, load.arch)
-    if (main) {
-      return (
-        <div className="hero-download">
-          <a className="button" href={main.asset.browser_download_url} download><Download aria-hidden="true" /> Download for {main.installer.short}</a>
-          <p>{main.asset.name} · {megabytes(main.asset.size)} · <a href="#download">other computers</a></p>
-        </div>
-      )
-    }
+    if (main) return <a className="button" href={main.asset.browser_download_url} download><Download aria-hidden="true" /> Download for {main.installer.short}</a>
   }
-  return (
-    <div className="hero-download">
-      <a className="button" href="#download"><Download aria-hidden="true" /> Download ACRYL Vault</a>
-      {load.state === 'none' ? <p>The installers are being finished. <a href="#start">Other ways to start</a> work today.</p> : null}
-    </div>
-  )
+  return <a className="button" href="#download"><Download aria-hidden="true" /> Download acrylmicrovmts</a>
+}
+
+/** The line under the hero buttons: which file the main button gets, or why there is none. */
+export function VaultHeroNote() {
+  const load = useRelease()
+  if (load.state === 'ready') {
+    const { main } = mainInstaller(installersOf({ assets: load.release.assets }), load.os, load.arch)
+    if (main) return <p className="hero-note">{main.asset.name} · {megabytes(main.asset.size)} · <a href="#download">other computers</a></p>
+  }
+  if (load.state === 'none') return <p className="hero-note">The installers are being finished. The two other ways below work today.</p>
+  if (load.state === 'unavailable') return <p className="hero-note">The installers could not be looked up just now. <a href="#download">Download page</a></p>
+  return null
 }
 
 /** Every installer of the latest release; the visitor's own first and in the strong colour. Until a release exists it says so, with no link that leads nowhere. */
 export function VaultDownload() {
   const load = useRelease()
   if (load.state === 'loading') return <div className="vault-download" role="status"><p>Looking for the latest installers...</p></div>
+  if (load.state === 'unavailable') {
+    return (
+      <div className="vault-download" role="status">
+        <p><strong>The list of installers could not be loaded just now.</strong> The files are on the releases page; the newest release is marked Latest.</p>
+        <a className="button" href={`${VAULT_RELEASES_PAGE}/latest`} target="_blank" rel="noreferrer"><Download aria-hidden="true" /> Open the latest release</a>
+      </div>
+    )
+  }
   if (load.state === 'none') {
     return (
       <div className="vault-download" role="status">

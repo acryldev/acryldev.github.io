@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INSTALLERS, installersOf, mainInstaller, osOf, type Asset } from './vault-release'
+import { INSTALLERS, installersOf, mainInstaller, osOf, resolveRelease, type Asset } from './vault-release'
 
 const asset = (name: string): Asset => ({ name, size: 90_000_000, browser_download_url: `https://example.test/${name}` })
 const release = { assets: ['ACRYL-Vault-mac-arm64.dmg', 'ACRYL-Vault-mac-x64.dmg', 'ACRYL-Vault-win-x64.exe', 'ACRYL-Vault-linux-x64.deb', 'ACRYL-Vault-linux-x64.tar.gz', 'latest.yml'].map(asset) }
@@ -38,5 +38,38 @@ describe('the installers of a release', () => {
     expect(main?.asset.name).toBe('ACRYL-Vault-mac-arm64.dmg')
     expect(others[0]?.asset.name).toBe('ACRYL-Vault-mac-x64.dmg')
     expect(others).toHaveLength(4)
+  })
+})
+
+const answer = (status: number, body: unknown, type = 'application/json') => ({ ok: status >= 200 && status < 300, status, headers: { get: () => type }, json: async () => body }) as unknown as Response
+const routes = (table: Record<string, Response | 'throw'>) => (async (url: string) => {
+  const hit = Object.entries(table).find(([part]) => url.includes(part))
+  if (!hit || hit[1] === 'throw') throw new Error('offline')
+  return hit[1]
+}) as unknown as typeof fetch
+
+describe('which release the page shows', () => {
+  const repos = ['acryldev/acrylmicrovmts', 'acrylblends/11-acryl-vault']
+  const own = { tag: 'v0.1.2', assets: ['acrylmicrovmts-mac-arm64.dmg', 'acrylmicrovmts-win-x64.exe'].map(asset) }
+
+  it('is the site\'s own copy when it has installers, without asking GitHub', async () => {
+    const answered = await resolveRelease(routes({ '/acrylmicrovmts/release.json': answer(200, own) }), repos)
+    expect(answered.state === 'ready' && answered.release.tag).toBe('v0.1.2')
+  })
+
+  it('asks GitHub when the site\'s copy is empty, the engine repository first and the older app repository next', async () => {
+    const empty = answer(200, { repository: null, tag: '', assets: [] })
+    const older = { tag_name: 'v0.1.0', assets: [asset('ACRYL-Vault-win-x64.exe')] }
+    const next = await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/acryldev/': answer(404, {}), 'repos/acrylblends/': answer(200, older) }), repos)
+    expect(next.state === 'ready' && next.release.tag).toBe('v0.1.0')
+    const first = await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/acryldev/': answer(200, { tag_name: 'v0.1.2', assets: own.assets }), 'repos/acrylblends/': answer(200, older) }), repos)
+    expect(first.state === 'ready' && first.release.tag).toBe('v0.1.2')
+  })
+
+  it('says none only when every place answered and has no installers, and unavailable when GitHub refused or could not be reached', async () => {
+    const empty = answer(200, { assets: [] })
+    expect((await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/': answer(404, {}) }), repos)).state).toBe('none')
+    expect((await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/': answer(403, {}) }), repos)).state).toBe('unavailable')
+    expect((await resolveRelease(routes({ '/acrylmicrovmts/release.json': 'throw', 'repos/': 'throw' }), repos)).state).toBe('unavailable')
   })
 })

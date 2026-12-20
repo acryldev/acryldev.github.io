@@ -1,7 +1,11 @@
-// The installers of the ACRYL Vault desktop app, read from the latest GitHub release of its repository: this page keeps no list of versions or links.
-export const VAULT_REPOSITORY = 'acrylblends/11-acryl-vault'
-export const VAULT_RELEASE_API = `https://api.github.com/repos/${VAULT_REPOSITORY}/releases/latest`
-export const VAULT_RELEASES_PAGE = `https://github.com/${VAULT_REPOSITORY}/releases`
+// The installers of the acrylmicrovmts desktop app, read from the latest GitHub release: this page keeps no list of versions or links.
+/**
+ * Where the installers are: the engine repository's own releases (the desktop app lives there), and until it has one the older app repository's.
+ * The first that has installers wins.
+ */
+export const RELEASE_REPOSITORIES = ['acryldev/acrylmicrovmts', 'acrylblends/11-acryl-vault'] as const
+export const VAULT_RELEASES_PAGE = `https://github.com/${RELEASE_REPOSITORIES[0]}/releases`
+export const RELEASE_FILE = '/acrylmicrovmts/release.json'
 export const AGENT_PROMPT_URL = 'https://raw.githubusercontent.com/acryldev/acrylmicrovmts/main/docs/agent-setup-prompt.md'
 
 export type Os = 'mac' | 'win' | 'linux'
@@ -51,14 +55,52 @@ export function mainInstaller(found: readonly Found[], os: Os | '', arch: Arch):
 
 export const megabytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1_048_576))} MB`
 
-let pending: Promise<Release | null> | undefined
+export type ReleaseAnswer =
+  | { readonly state: 'ready'; readonly release: Release }
+  /** Every place answered and none has installers yet. */
+  | { readonly state: 'none' }
+  /** The answer could not be had (offline, or GitHub's limit for one network address was reached): not the same as there being none. */
+  | { readonly state: 'unavailable' }
 
-/** The latest release, asked once per page (the hero and the download block share the answer); null when there is none or it cannot be read. */
-export function fetchLatestRelease(): Promise<Release | null> {
-  pending ??= fetch(VAULT_RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((body: { tag_name?: string; assets?: Asset[] } | null) => (installersOf(body).length > 0 ? { tag: body?.tag_name ?? '', assets: body?.assets ?? [] } : null))
-    .catch(() => null)
+interface Body { readonly tag_name?: string; readonly tag?: string; readonly assets?: readonly Asset[] }
+const releaseOf = (body: Body | null): Release | null => (installersOf(body).length > 0 ? { tag: body?.tag_name ?? body?.tag ?? '', assets: body?.assets ?? [] } : null)
+
+/**
+ * The latest release with installers. The site's own copy of the answer (release.json, written by every build and every 15 minutes) comes first: it
+ * costs GitHub nothing and cannot be refused. Only when it holds no installers does the page ask GitHub's API itself, which allows 60 questions an
+ * hour for one network address, so a shared office or a busy computer can be refused: that is `unavailable`, never reported as "none".
+ */
+export async function resolveRelease(
+  fetchImpl: typeof fetch = fetch,
+  repositories: readonly string[] = RELEASE_REPOSITORIES,
+): Promise<ReleaseAnswer> {
+  try {
+    const response = await fetchImpl(RELEASE_FILE, { headers: { Accept: 'application/json' } })
+    const own = response.ok && (response.headers.get('content-type') ?? '').includes('json') ? releaseOf((await response.json()) as Body) : null
+    if (own) return { state: 'ready', release: own }
+  } catch {
+    // the site's copy is only the first place to look
+  }
+  let refused = false
+  for (const repository of repositories) {
+    try {
+      const response = await fetchImpl(`https://api.github.com/repos/${repository}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
+      if (response.status === 404) continue
+      if (!response.ok) { refused = true; continue }
+      const release = releaseOf((await response.json()) as Body)
+      if (release) return { state: 'ready', release }
+    } catch {
+      refused = true
+    }
+  }
+  return { state: refused ? 'unavailable' : 'none' }
+}
+
+let pending: Promise<ReleaseAnswer> | undefined
+
+/** The answer, asked once per page: the hero and the download block share it. */
+export function fetchLatestRelease(): Promise<ReleaseAnswer> {
+  pending ??= resolveRelease()
   return pending
 }
 

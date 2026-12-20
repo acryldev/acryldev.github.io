@@ -12,15 +12,19 @@ import {
   Layers,
   Link2,
   Lock,
+  Package,
   Play,
+  Tag,
   ShieldCheck,
 } from 'lucide-react'
 import { CopyLine } from '../components/CopyLine'
 import { AgentPromptBox, AgentPromptButton } from '../components/AgentPrompt'
-import { VaultDownload, VaultHeroDownload } from '../components/VaultDownload'
+import { VaultDownload, VaultHeroDownload, VaultHeroNote } from '../components/VaultDownload'
 
 const repo = 'https://github.com/acryldev/acrylmicrovmts'
 const docs = `${repo}/tree/main/docs`
+const npmPackage = 'https://www.npmjs.com/package/acrylmicrovmts'
+const latestRelease = `${repo}/releases/latest`
 const vaultGuide = `${repo}/blob/main/docs/README.md`
 const vaultBitwarden = `${vaultGuide}#use-with-bitwarden-apps`
 const vaultAgents = `${vaultGuide}#connect-an-agent`
@@ -79,7 +83,7 @@ const ideas = [
 
 const inside = [
   { icon: KeyRound, title: 'Your vault', body: 'Your logins, notes and keys, in folders, with copy buttons. Locked with one master password that only you know.' },
-  { icon: Bot, title: 'A keeper for your AI agents', body: 'An agent can use a key for one job without ever seeing it. The app (its "broker") adds the key to allowed requests only. You decide what each agent may do.' },
+  { icon: Bot, title: 'Optional: a keeper for your AI agents', body: 'Off until you turn it on in Settings. Then an agent can use a key for one job without ever seeing it: the app (its "broker") adds the key to allowed requests only, and you decide what each agent may do.' },
   { icon: Lock, title: 'Locked before it is saved', body: 'Your master password never leaves your computer and is never stored. Items are encrypted here first, so a stolen file shows only scrambled data. (This is called zero-knowledge encryption.)' },
   { icon: Box, title: 'Sealed from other programs', body: 'Where your computer allows it (a Mac with an Apple chip, or Linux), the vault runs inside a tiny sealed computer (a "microVM"), so other programs cannot reach into it. Where it does not, the app says so plainly.' },
   { icon: ShieldCheck, title: 'Every use is written down', body: 'The Activity page lists each time an agent used a key and each time it was refused, signed so that nobody can change the list quietly.' },
@@ -143,21 +147,31 @@ export function AcrylMicrovmtsPage() {
       <section className="home-hero grid-surface">
         <div className="page-width hero-content mvt-hero">
           <div>
-            <p className="eyebrow">ACRYL Vault <span className="status-tag building">prototype</span></p>
+            <p className="eyebrow">acrylmicrovmts <span className="status-tag building">prototype</span></p>
             <h1>Your passwords and keys,<br /><strong className="spectrum-text">yours alone.</strong></h1>
             <p className="hero-lede">
-              A password vault that lives on your own computer, and keeps the keys your AI agents use.
-              Download it, open it, choose one password. Everything is locked before it is saved, so nobody
-              else can read it. Not even us.
+              acrylmicrovmts is a password vault that lives on your own computer. Download it, open it, choose
+              one password. Everything is locked before it is saved, so nobody else can read it. Not even us.
+              AI agents are optional: off until you turn them on.
             </p>
             <div className="hero-cta">
               <VaultHeroDownload />
               <AgentPromptButton />
             </div>
-            <p className="hero-ways">Three ways to start: <a href="#download">download the app</a>, <a href="#agent">let your AI agent install it</a>, or <a href="#source">run one command</a>.</p>
+            <VaultHeroNote />
+            <div className="mv-try hero-command">
+              <CopyLine command={vaultCommand} label="Copy the acrylmicrovmts install command" />
+              <p>Needs Node 20 or newer. Prints your address and setup code.</p>
+            </div>
+            <ul className="hero-links">
+              <li><a href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a></li>
+              <li><a href={npmPackage} target="_blank" rel="noreferrer"><Package aria-hidden="true" /> npm</a></li>
+              <li><a href={vaultGuide} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a></li>
+              <li><a href={latestRelease} target="_blank" rel="noreferrer"><Tag aria-hidden="true" /> Latest release</a></li>
+            </ul>
           </div>
           <figure className="hero-film mvt-film">
-            <VaultShot name="items" alt="ACRYL Vault: the Items page with encrypted login items, folders and copy buttons" eager />
+            <VaultShot name="items" alt="acrylmicrovmts: the Items page of your vault, with encrypted login items, folders and copy buttons" eager />
             <figcaption>Your items, in the app or in any Bitwarden app. Light and dark, desktop and phone.</figcaption>
           </figure>
         </div>
@@ -181,7 +195,7 @@ export function AcrylMicrovmtsPage() {
 
           <article className="way-card" id="agent">
             <h3>2. Let your AI agent do it</h3>
-            <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app, opens it, and connects itself after you have chosen your password. It never asks for your password.</p>
+            <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app and opens it, so you can choose your password. It never asks for your password. Agent access is off until you turn it on in Settings.</p>
             <AgentPromptBox />
             <p className="agent-links">The guide the prompt points to: <a href="/acrylmicrovmts/install.md">install.md</a> · <a href="/acrylmicrovmts/llms.txt">llms.txt</a></p>
           </article>
@@ -226,7 +240,7 @@ export function AcrylMicrovmtsPage() {
             <h2 id="bitwarden-title">Our app, or the<br /><span className="spectrum-text">Bitwarden app you have.</span></h2>
           </div>
           <p>
-            ACRYL Vault speaks the same language as Bitwarden. Use our app and web page, or point any Bitwarden
+            acrylmicrovmts speaks the same language as Bitwarden. Use our app and web page, or point any Bitwarden
             app (desktop, phone, browser extension, command line) at your vault. Your items are the same in all of them.
           </p>
         </div>
@@ -244,7 +258,7 @@ export function AcrylMicrovmtsPage() {
           <li>
             <span className="vault-step-num">03</span>
             <h3>Connect what you use</h3>
-            <p>In a Bitwarden app, choose a self-hosted server and paste the address from the app's Settings. To let an AI agent use a key, add it on the Agents page.</p>
+            <p>In a Bitwarden app, choose a self-hosted server and paste the address from the app's Settings. To let an AI agent use a key, turn agents on in Settings first: they are off until you do.</p>
             <ul className="vault-step-links">
               <li><a href={vaultBitwarden} target="_blank" rel="noreferrer">Use with Bitwarden <ArrowUpRight aria-hidden="true" /></a></li>
               <li><a href={vaultAgents} target="_blank" rel="noreferrer">Connect an agent <ArrowUpRight aria-hidden="true" /></a></li>
@@ -281,8 +295,8 @@ export function AcrylMicrovmtsPage() {
             <span className="vault-step-num">01</span>
             <h3>Run one command</h3>
             <p>Starts the vault and broker as user services on loopback, sets up HTTPS, then prints the URL and a one-time setup code.</p>
-            <CopyLine command={vaultCommand} label="Copy the ACRYL Vault install command" />
-            <pre className="vault-output"><code>{'ACRYL Vault is ready.\nOpen: https://...\nSetup code: XXXX-XXXX-XXXX-XXXX-XXXX'}</code></pre>
+            <CopyLine command={vaultCommand} label="Copy the acrylmicrovmts install command" />
+            <pre className="vault-output"><code>{'acrylmicrovmts is ready.\nOpen: https://...\nSetup code: XXXX-XXXX-XXXX-XXXX-XXXX'}</code></pre>
           </li>
           <li>
             <span className="vault-step-num">02</span>
@@ -301,7 +315,7 @@ export function AcrylMicrovmtsPage() {
         </ol>
 
         <figure className="vault-hero">
-          <VaultShot name="items" alt="ACRYL Vault web client: the Items page with encrypted login items, folders and copy buttons" eager />
+          <VaultShot name="items" alt="acrylmicrovmts web client: the Items page with encrypted login items, folders and copy buttons" eager />
           <figcaption>The vault in your browser: search, folders, copy buttons, and a Broker scope on items an agent may use. Desktop and phone, light and dark.</figcaption>
         </figure>
 

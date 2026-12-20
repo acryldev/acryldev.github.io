@@ -1221,7 +1221,7 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .hero-download { display: grid; gap: 8px; }
 .hero-download p { margin: 0; color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; overflow-wrap: anywhere; }
 .hero-download p a, .hero-ways a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
-.hero-cta { align-items: flex-start; }
+.hero-cta { align-items: flex-start; margin-bottom: 10px; }
 .hero-ways { margin: 0; color: var(--muted-foreground); font-size: 14px; }
 .mvt-ways { display: grid; gap: 16px; margin-top: 8px; }
 .mvt-ways .way-card { scroll-margin-top: 90px; }
@@ -1240,4 +1240,13 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .mvt-hero h1 { max-width: 20ch; }
 .hero-download .button { width: max-content; max-width: 100%; }
 .mvt-hero .eyebrow .status-tag { margin-left: 8px; vertical-align: middle; }
-.hero-download p { max-width: 22rem; }
+.hero-note { margin: 0 0 4px; color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.hero-note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.hero-command .package-install { margin: 0; }
+
+.hero-command { max-width: 560px; margin-top: 18px; }
+.hero-command p { margin: 8px 0 0; color: var(--muted-foreground); font-size: 13px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 20px 0 0; padding: 0; list-style: none; }
+.hero-links a { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; }
+.hero-links a svg { width: 16px; height: 16px; }
+.hero-links a:hover { text-decoration: underline; text-underline-offset: 4px; }

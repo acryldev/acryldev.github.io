@@ -145,3 +145,4 @@ vite.config.ts.timestamp-*
 # Generated at build time from the engine repository (scripts/sync-acrylmicrovmts-docs.mjs)
 public/acrylmicrovmts/install.md
 public/acrylmicrovmts/llms.txt
+public/acrylmicrovmts/release.json

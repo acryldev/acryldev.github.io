@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/sync-acrylmicrovmts-docs.mjs && node scripts/check-blends-catalog.mjs && tsc -b && vite build",
+    "build": "node scripts/sync-acrylmicrovmts-docs.mjs && node scripts/sync-vault-release.mjs && node scripts/check-blends-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
@@ -21,6 +21,7 @@
     "updates:sync": "node scripts/sync-updates.mjs",
     "stars:sync": "node scripts/sync-stars.mjs",
     "docs:sync": "node scripts/sync-acrylmicrovmts-docs.mjs",
+    "release:sync": "node scripts/sync-vault-release.mjs",
     "catalog:check": "node scripts/check-blends-catalog.mjs"
   },
   "dependencies": {
