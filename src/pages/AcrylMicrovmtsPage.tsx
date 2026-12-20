@@ -14,14 +14,20 @@ import { CopyLine } from '../components/CopyLine'
 
 const repo = 'https://github.com/acryldev/acrylmicrovmts'
 const docs = `${repo}/tree/main/docs`
-const howTo = `${repo}/blob/main/docs/how-to-use.md`
-const protocol = `${repo}/blob/main/docs/protocol.md`
-const threat = `${repo}/blob/main/docs/threat-model.md`
-const decisions = `${repo}/blob/main/docs/decisions.md`
+const vaultGuide = `${repo}/blob/main/docs/README.md`
+const vaultBitwarden = `${vaultGuide}#use-with-bitwarden-apps`
+const vaultAgents = `${vaultGuide}#connect-an-agent`
+const howTo = `${repo}/blob/main/docs/operators/how-to-use.md`
+const protocol = `${repo}/blob/main/docs/operators/protocol.md`
+const threat = `${repo}/blob/main/docs/operators/threat-model.md`
+const decisions = `${repo}/blob/main/docs/operators/decisions.md`
+const broker = `${repo}/blob/main/docs/operators/agent-broker.md`
+const vaultServer = `${repo}/blob/main/docs/operators/vault-server.md`
 const video = `${repo}/raw/main/docs/assets/video/how-it-works.mp4`
 const walkthrough = `${repo}/tree/main/examples`
 
 const tryCommand = 'npm run demo'
+const vaultCommand = 'npx acrylmicrovmts up'
 
 const ideas = [
   {
@@ -71,18 +77,32 @@ const screens = [
 ] as const
 
 const stands = [
-  { status: 'shipped', title: 'A working library', body: 'Five modules, 106 tests, a strict typecheck and a build that emits ESM plus declarations. The core entry has no Node-only imports.' },
+  { status: 'shipped', title: 'A working library', body: 'Five modules, 189 tests, a strict typecheck and a build that emits ESM plus declarations. The core entry has no Node-only imports.' },
   { status: 'shipped', title: 'A browser demo', body: 'The screenshots on this page come from a page that runs the whole protocol in one tab, including the server.' },
   { status: 'planned', title: 'An external review', body: 'No audit yet. The protocol is small enough to review in an afternoon, and that review is the next gate before tenants.' },
-  { status: 'planned', title: 'Golden vectors', body: 'A file of input to bytes so a second implementation can be checked against docs/protocol.md. Not written yet.' },
+  { status: 'planned', title: 'Golden vectors', body: 'A file of input to bytes so a second implementation can be checked against docs/operators/protocol.md. Not written yet.' },
 ] as const
 
 const docLinks = [
+  ['Vault guide', vaultGuide, 'Install in 3 steps, Bitwarden apps, agents, backup and restore, troubleshooting and security in plain words.'],
+  ['Agent broker', broker, 'Credentials an agent may use but cannot read: policy, tokens, guarantees and limits.'],
   ['How to use it', howTo, 'The API tour, recipes, and the gotchas that will bite you.'],
   ['Protocol', protocol, 'Normative: byte layouts, AAD, signature domains, clocks, error registry.'],
   ['Threat model', threat, 'Four trust tiers, and what each one is allowed to claim.'],
   ['Decisions', decisions, 'Thirteen ADRs, including where this deliberately differs from prior art.'],
 ] as const
+
+function VaultShot({ name, alt, eager = false }: { readonly name: string; readonly alt: string; readonly eager?: boolean }) {
+  const base = `/acrylmicrovmts/vault/${name}`
+  return (
+    <span className="vault-shot">
+      <img className="vault-desktop vault-light" src={`${base}-desktop-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
+      <img className="vault-desktop vault-dark" src={`${base}-desktop-dark.png`} alt="" aria-hidden="true" loading="lazy" />
+      <img className="vault-phone vault-light" src={`${base}-phone-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
+      <img className="vault-phone vault-dark" src={`${base}-phone-dark.png`} alt="" aria-hidden="true" loading="lazy" />
+    </span>
+  )
+}
 
 function Code({ label, lines }: { readonly label: string; readonly lines: readonly string[] }) {
   return (
@@ -104,10 +124,11 @@ export function AcrylMicrovmtsPage() {
             <p className="hero-lede">
               The cryptography behind ACRYL microVMs and WebBoxes, written as a library you can read:
               OPAQUE login, derivation-trace keys, signed logs, an encrypted relay, capability links and a
-              tamper-evident audit log. About 5,600 lines of TypeScript, 106 tests, no framework.
+              tamper-evident audit log. About 5,600 lines of TypeScript, 189 tests, no framework.
             </p>
             <div className="hero-cta">
-              <a className="button" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
+              <a className="button" href="#vault"><ShieldCheck aria-hidden="true" /> ACRYL Vault: 3 steps</a>
+              <a className="button secondary" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
               <a className="button secondary" href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a>
               <a className="button secondary" href={video} target="_blank" rel="noreferrer">Watch the 36s explainer</a>
               <span className="status-tag building">prototype</span>
@@ -124,6 +145,67 @@ export function AcrylMicrovmtsPage() {
             <figcaption>The whole design in 36 seconds. Silent, looped, rendered from the repository.</figcaption>
           </figure>
         </div>
+      </section>
+
+      <section className="home-band page-width vault-section" id="vault" aria-labelledby="vault-title">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">ACRYL Vault</p>
+            <h2 id="vault-title">A vault your agents<br /><span className="spectrum-text">can use, not read.</span></h2>
+          </div>
+          <p>
+            A private, Bitwarden-compatible vault you run yourself. Items stay encrypted in your browser or
+            Bitwarden app; agents call your APIs through a local broker that never hands them a raw credential.
+            One command installs both. <a href={vaultGuide} target="_blank" rel="noreferrer">Read the guide</a>.
+          </p>
+        </div>
+
+        <ol className="vault-steps">
+          <li>
+            <span className="vault-step-num">01</span>
+            <h3>Run one command</h3>
+            <p>Starts the vault and broker as user services on loopback, sets up HTTPS, then prints the URL and a one-time setup code.</p>
+            <CopyLine command={vaultCommand} label="Copy the ACRYL Vault install command" />
+            <pre className="vault-output"><code>{'ACRYL Vault is ready.\nOpen: https://...\nSetup code: XXXX-XXXX-XXXX-XXXX-XXXX'}</code></pre>
+          </li>
+          <li>
+            <span className="vault-step-num">02</span>
+            <h3>Open the URL</h3>
+            <p>Enter the setup code and choose a master password. A new vault says <strong>Create your vault</strong>; an existing account says <strong>Set your master password</strong>. It never leaves your browser.</p>
+          </li>
+          <li>
+            <span className="vault-step-num">03</span>
+            <h3>Add items and connect</h3>
+            <p>Add secrets in the web client, point any Bitwarden app or the CLI at the same vault, or connect an agent with a scoped token. Every agent call and refusal is signed in Activity.</p>
+            <ul className="vault-step-links">
+              <li><a href={vaultBitwarden} target="_blank" rel="noreferrer">Use with Bitwarden <ArrowUpRight aria-hidden="true" /></a></li>
+              <li><a href={vaultAgents} target="_blank" rel="noreferrer">Connect an agent <ArrowUpRight aria-hidden="true" /></a></li>
+            </ul>
+          </li>
+        </ol>
+
+        <figure className="vault-hero">
+          <VaultShot name="items" alt="ACRYL Vault web client: the Items page with encrypted login items, folders and copy buttons" eager />
+          <figcaption>The vault in your browser: search, folders, copy buttons, and a Broker scope on items an agent may use. Desktop and phone, light and dark.</figcaption>
+        </figure>
+
+        <div className="vault-gallery">
+          <figure>
+            <VaultShot name="create" alt="Create your vault: one-time setup code, email address and master password" />
+            <figcaption><strong>New vault:</strong> enter the setup code, your email and a master password.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
+            <figcaption><strong>Existing account:</strong> enter the same one-time code and a new master password. Your items stay where they are.</figcaption>
+          </figure>
+        </div>
+
+        <ul className="mv-links vault-links">
+          <li><a href={vaultGuide} target="_blank" rel="noreferrer">Vault guide: every click and screenshot <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={vaultServer} target="_blank" rel="noreferrer">Server reference: files, certificates, limits <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={`${repo}/blob/main/docs/operators/threat-model.md`} target="_blank" rel="noreferrer">Security model in plain words <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={repo} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" /></a></li>
+        </ul>
       </section>
 
       <section className="home-band page-width" aria-labelledby="mvt-demo">
@@ -194,7 +276,7 @@ export function AcrylMicrovmtsPage() {
           <Code label="Run it" lines={[
             '$ git clone https://github.com/acryldev/acrylmicrovmts',
             '$ cd acrylmicrovmts && npm install',
-            '$ npm test      # 106 tests',
+            '$ npm test      # 189 tests',
             '$ npm run demo  # two people, one document, a rotation',
           ]} />
           <Code label="An account" lines={[
@@ -249,7 +331,7 @@ export function AcrylMicrovmtsPage() {
           ]} />
         </div>
         <ul className="mv-links">
-          <li><a href={`${repo}/blob/main/docs/agent-broker.md`} target="_blank" rel="noreferrer">How the broker works, and its limits <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={`${repo}/blob/main/docs/operators/agent-broker.md`} target="_blank" rel="noreferrer">How the broker works, and its limits <ArrowUpRight aria-hidden="true" /></a></li>
           <li><a href={`${repo}/blob/main/examples/agent-broker.ts`} target="_blank" rel="noreferrer">Runnable demo <ArrowUpRight aria-hidden="true" /></a></li>
         </ul>
       </section>
@@ -285,9 +367,9 @@ export function AcrylMicrovmtsPage() {
         </div>
         <ul className="mv-links">
           <li><a href={walkthrough} target="_blank" rel="noreferrer">Runnable examples <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={`${repo}/blob/main/docs/architecture.md`} target="_blank" rel="noreferrer">Architecture <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={`${repo}/blob/main/docs/key-hierarchy.md`} target="_blank" rel="noreferrer">Key hierarchy <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={`${repo}/blob/main/docs/testing.md`} target="_blank" rel="noreferrer">Testing and what is missing <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={`${repo}/blob/main/docs/operators/architecture.md`} target="_blank" rel="noreferrer">Architecture <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={`${repo}/blob/main/docs/operators/key-hierarchy.md`} target="_blank" rel="noreferrer">Key hierarchy <ArrowUpRight aria-hidden="true" /></a></li>
+          <li><a href={`${repo}/blob/main/docs/operators/testing.md`} target="_blank" rel="noreferrer">Testing and what is missing <ArrowUpRight aria-hidden="true" /></a></li>
         </ul>
       </section>
 

@@ -1177,3 +1177,43 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .mvt-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
 .mvt-shots figcaption { margin-top: 10px; color: var(--muted-foreground); font-size: .9rem; line-height: 1.5; }
 @media (max-width: 900px) { .mvt-shots { grid-template-columns: 1fr; } }
+
+/* ACRYL Vault section on the acrylmicrovmts page */
+.vault-section .section-intro > p a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.vault-steps { display: grid; margin: 0; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); list-style: none; }
+.vault-steps > li { display: flex; min-width: 0; flex-direction: column; padding: 26px 24px 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--background); }
+.vault-step-num { color: var(--accent-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: .12em; }
+.vault-steps h3 { margin: 12px 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.vault-steps p { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.65; }
+.vault-steps strong { color: var(--foreground); font-weight: 600; }
+.vault-steps .package-install { margin: 16px 0 0; }
+.vault-output { margin: 10px 0 0; padding: 11px 12px; overflow-x: auto; border: 1px solid var(--code-border); background: var(--code); color: var(--code-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 10px; line-height: 1.65; }
+.vault-output code { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; white-space: pre; }
+.vault-steps .vault-output { margin-top: 10px; }
+.vault-step-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0 0; padding: 0; list-style: none; }
+.vault-step-links a { display: inline-flex; align-items: center; gap: 4px; padding-bottom: 2px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 13px; font-weight: 600; }
+.vault-step-links a:hover { border-color: var(--foreground); }
+.vault-step-links svg { width: 13px; height: 13px; }
+.vault-hero { margin: 24px 0 0; }
+.vault-hero figcaption, .vault-gallery figcaption { margin-top: 10px; color: var(--muted-foreground); font-size: .9rem; line-height: 1.5; }
+.vault-gallery figcaption strong { color: var(--foreground); font-weight: 600; }
+.vault-shot { display: block; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.vault-hero .vault-shot { box-shadow: 0 30px 80px oklch(0.12 0.02 240 / .10); }
+.vault-shot img { display: none; width: 100%; height: auto; }
+.vault-shot .vault-desktop.vault-light { display: block; }
+:root[data-theme='dark'] .vault-shot .vault-desktop.vault-light { display: none; }
+:root[data-theme='dark'] .vault-shot .vault-desktop.vault-dark { display: block; }
+.vault-gallery { display: grid; margin-top: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.vault-gallery figure { margin: 0; }
+.vault-links { margin-top: 26px; }
+@media (max-width: 900px) { .vault-steps { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .vault-shot .vault-desktop { display: none !important; }
+  .vault-shot .vault-phone.vault-light { display: block; }
+  :root[data-theme='dark'] .vault-shot .vault-phone.vault-light { display: none; }
+  :root[data-theme='dark'] .vault-shot .vault-phone.vault-dark { display: block; }
+  .vault-gallery { grid-template-columns: 1fr; gap: 24px; }
+  .vault-hero .vault-shot, .vault-gallery .vault-shot { max-width: 350px; margin-inline: auto; }
+  .vault-hero figcaption, .vault-gallery figcaption { max-width: 350px; margin-inline: auto; }
+  .vault-output { font-size: 9px; }
+}
