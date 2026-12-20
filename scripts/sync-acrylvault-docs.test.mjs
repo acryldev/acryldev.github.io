@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fetchSource } from './sync-acrylmicrovmts-docs.mjs'
+import { fetchSource } from './sync-acrylvault-docs.mjs'
 
 const answering = (status, body) => async () => ({ ok: status === 200, status, text: async () => body })
 

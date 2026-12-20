@@ -1,12 +1,12 @@
-// The installers of the acrylmicrovmts desktop app, read from the latest GitHub release: this page keeps no list of versions or links.
+// The installers of the acrylvault desktop app, read from the latest GitHub release: this page keeps no list of versions or links.
 /**
- * Where the installers are: the engine repository's own releases (the desktop app lives there), and until it has one the older app repository's.
+ * Where the installers are: the acrylvault repository's own releases, and until it has one the acrylmicrovmts release that carried the first build.
  * The first that has installers wins.
  */
-export const RELEASE_REPOSITORIES = ['acryldev/acrylmicrovmts', 'acrylblends/11-acryl-vault'] as const
+export const RELEASE_REPOSITORIES = ['acryldev/acrylvault', 'acryldev/acrylmicrovmts'] as const
 export const VAULT_RELEASES_PAGE = `https://github.com/${RELEASE_REPOSITORIES[0]}/releases`
-export const RELEASE_FILE = '/acrylmicrovmts/release.json'
-export const AGENT_PROMPT_URL = 'https://raw.githubusercontent.com/acryldev/acrylmicrovmts/main/docs/agent-setup-prompt.md'
+export const RELEASE_FILE = '/acrylvault/release.json'
+export const AGENT_PROMPT_URL = 'https://raw.githubusercontent.com/acryldev/acrylvault/main/docs/agent-setup-prompt.md'
 
 export type Os = 'mac' | 'win' | 'linux'
 export type Arch = 'arm' | 'x86' | ''
@@ -113,4 +113,18 @@ export function fetchAgentPrompt(): Promise<string | null> {
     .then((text) => (text && text.trim().length > 40 ? text.trim() : null))
     .catch(() => null)
   return pendingPrompt
+}
+
+let pendingNpm: Promise<boolean> | undefined
+
+/**
+ * Whether the package is on npm, as the build found out (the `npm` flag of release.json): the one-line command and the npm link are shown only
+ * then, never a command that would answer "not found". Unknown (no file) counts as not published.
+ */
+export function fetchNpmPublished(fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  pendingNpm ??= fetchImpl(RELEASE_FILE, { headers: { Accept: 'application/json' } })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body: { npm?: unknown } | null) => body?.npm === true)
+    .catch(() => false)
+  return pendingNpm
 }

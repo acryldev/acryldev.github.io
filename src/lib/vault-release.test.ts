@@ -53,23 +53,23 @@ describe('which release the page shows', () => {
   const own = { tag: 'v0.1.2', assets: ['acrylmicrovmts-mac-arm64.dmg', 'acrylmicrovmts-win-x64.exe'].map(asset) }
 
   it('is the site\'s own copy when it has installers, without asking GitHub', async () => {
-    const answered = await resolveRelease(routes({ '/acrylmicrovmts/release.json': answer(200, own) }), repos)
+    const answered = await resolveRelease(routes({ '/acrylvault/release.json': answer(200, own) }), repos)
     expect(answered.state === 'ready' && answered.release.tag).toBe('v0.1.2')
   })
 
   it('asks GitHub when the site\'s copy is empty, the engine repository first and the older app repository next', async () => {
     const empty = answer(200, { repository: null, tag: '', assets: [] })
     const older = { tag_name: 'v0.1.0', assets: [asset('ACRYL-Vault-win-x64.exe')] }
-    const next = await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/acryldev/': answer(404, {}), 'repos/acrylblends/': answer(200, older) }), repos)
+    const next = await resolveRelease(routes({ '/acrylvault/release.json': empty, 'repos/acryldev/': answer(404, {}), 'repos/acrylblends/': answer(200, older) }), repos)
     expect(next.state === 'ready' && next.release.tag).toBe('v0.1.0')
-    const first = await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/acryldev/': answer(200, { tag_name: 'v0.1.2', assets: own.assets }), 'repos/acrylblends/': answer(200, older) }), repos)
+    const first = await resolveRelease(routes({ '/acrylvault/release.json': empty, 'repos/acryldev/': answer(200, { tag_name: 'v0.1.2', assets: own.assets }), 'repos/acrylblends/': answer(200, older) }), repos)
     expect(first.state === 'ready' && first.release.tag).toBe('v0.1.2')
   })
 
   it('says none only when every place answered and has no installers, and unavailable when GitHub refused or could not be reached', async () => {
     const empty = answer(200, { assets: [] })
-    expect((await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/': answer(404, {}) }), repos)).state).toBe('none')
-    expect((await resolveRelease(routes({ '/acrylmicrovmts/release.json': empty, 'repos/': answer(403, {}) }), repos)).state).toBe('unavailable')
-    expect((await resolveRelease(routes({ '/acrylmicrovmts/release.json': 'throw', 'repos/': 'throw' }), repos)).state).toBe('unavailable')
+    expect((await resolveRelease(routes({ '/acrylvault/release.json': empty, 'repos/': answer(404, {}) }), repos)).state).toBe('none')
+    expect((await resolveRelease(routes({ '/acrylvault/release.json': empty, 'repos/': answer(403, {}) }), repos)).state).toBe('unavailable')
+    expect((await resolveRelease(routes({ '/acrylvault/release.json': 'throw', 'repos/': 'throw' }), repos)).state).toBe('unavailable')
   })
 })

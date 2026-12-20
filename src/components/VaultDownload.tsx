@@ -40,7 +40,7 @@ export function VaultHeroDownload() {
     const { main } = mainInstaller(installersOf({ assets: load.release.assets }), load.os, load.arch)
     if (main) return <a className="button" href={main.asset.browser_download_url} download><Download aria-hidden="true" /> Download for {main.installer.short}</a>
   }
-  return <a className="button" href="#download"><Download aria-hidden="true" /> Download acrylmicrovmts</a>
+  return <a className="button" href="#download"><Download aria-hidden="true" /> Download acrylvault</a>
 }
 
 /** The line under the hero buttons: which file the main button gets, or why there is none. */

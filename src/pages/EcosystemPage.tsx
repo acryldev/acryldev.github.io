@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, Boxes, History, Layers, Network, Puzzle, Store, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, Boxes, History, KeyRound, Layers, Lock, Network, Puzzle, Store, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { orcaRouter } from '../data/partners'
 
@@ -39,6 +39,16 @@ export function EcosystemPage() {
           <div><Boxes aria-hidden="true" /></div>
           <h3>ACRYL microVMs</h3><p>Hardware-isolated micro-VMs for running untrusted code, started from ordinary container images. On npm (<code>npx acrylmicrovm</code>) and crates.io. Open source, work in progress.</p>
           <span className="card-cta">Get started <ArrowRight aria-hidden="true" /></span>
+        </Link>
+        <Link className="atom-card link-card" to="/acrylmicrovmts">
+          <div><Lock aria-hidden="true" /></div>
+          <h3>acrylmicrovmts</h3><p>The TypeScript library behind secure, quick-to-create microVMs: OPAQUE login, derived keys, signed logs, an encrypted relay and an audit log. Open source, MIT.</p>
+          <span className="card-cta">Read about it <ArrowRight aria-hidden="true" /></span>
+        </Link>
+        <Link className="atom-card link-card" to="/acrylvault">
+          <div><KeyRound aria-hidden="true" /></div>
+          <h3>acrylvault</h3><p>Your passwords and keys, yours alone: a vault app for macOS, Windows and Linux that works with any Bitwarden app. AI agents optional, off until you turn them on.</p>
+          <span className="card-cta">Download <ArrowRight aria-hidden="true" /></span>
         </Link>
       </div>
       <h2 className="ecosystem-group">Partners</h2>

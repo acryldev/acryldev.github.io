@@ -1250,3 +1250,17 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .hero-links a { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; }
 .hero-links a svg { width: 16px; height: 16px; }
 .hero-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hero-sister { margin: 22px 0 0; color: var(--muted-foreground); font-size: 14px; }
+.hero-sister a { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hero-soon { display: inline-flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-size: 14px; }
+.hero-soon svg { width: 16px; height: 16px; }
+.package-install button:disabled { cursor: not-allowed; opacity: .5; }
+.mv-note { max-width: 78ch; margin: 22px 0 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.7; }
+.mv-note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+#api .mv-code-grid { align-items: start; }
+#api .guide-code { margin-top: 0; }
+#api .guide-code pre { font-size: 12.5px; }
+#api .mv-code-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+#api .mv-code-grid .guide-code:first-child { grid-row: auto; }
+@media (max-width: 900px) { #api .mv-code-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { #api .guide-code pre { white-space: pre-wrap; overflow-wrap: anywhere; } }

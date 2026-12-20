@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// The installers' list is written beside the site (public/acrylmicrovmts/release.json) at every build, and the build runs every 15 minutes, so the page
+// The installers' list is written beside the site (public/acrylvault/release.json) at every build, and the build runs every 15 minutes, so the page
 // does not have to ask GitHub's API from every visitor's browser (it allows 60 questions an hour per network address, and a shared address runs out).
-// The first repository whose latest release has installers wins. A GitHub that cannot be reached leaves no file, and the page then asks for itself.
+// The first repository whose latest release has installers wins; `npm` says whether the package is published, so the page shows `npx acrylvault up` only
+// when it works. A GitHub that cannot be reached leaves no file, and the page then asks for itself.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const REPOSITORIES = ['acryldev/acrylmicrovmts', 'acrylblends/11-acryl-vault']
+export const REPOSITORIES = ['acryldev/acrylvault', 'acryldev/acrylmicrovmts']
+export const NPM_PACKAGE = 'acrylvault'
 const SUFFIXES = ['mac-arm64.dmg', 'mac-x64.dmg', 'win-x64.exe', 'linux-x64.deb', 'linux-x64.tar.gz']
 
 /** The release document the page reads, from GitHub's latest-release answer; null when it has none of the installers. */
@@ -32,13 +34,21 @@ export async function latest(fetchImpl = fetch, token = process.env.GITHUB_TOKEN
   return null
 }
 
+/** Whether the package is on the npm registry: true only on a clear yes, false on a clear 404, and a thrown error when npm cannot say. */
+export async function npmPublished(fetchImpl = fetch, name = NPM_PACKAGE) {
+  const response = await fetchImpl(`https://registry.npmjs.org/${name}`, { headers: { Accept: 'application/vnd.npm.install-v1+json' }, signal: AbortSignal.timeout(30_000) })
+  if (response.status === 404) return false
+  if (!response.ok) throw new Error(`npm answered ${response.status} for ${name}`)
+  return true
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const target = join(root, 'public/acrylmicrovmts/release.json')
+  const target = join(root, 'public/acrylvault/release.json')
   try {
-    const document = await latest()
+    const [document, npm] = await Promise.all([latest(), npmPublished()])
     await mkdir(dirname(target), { recursive: true })
-    await writeFile(target, `${JSON.stringify(document ?? { repository: null, tag: '', assets: [] })}\n`)
-    console.log(document ? `vault release: ${document.repository} ${document.tag} (${document.assets.length} installers)` : 'vault release: no installers published yet')
+    await writeFile(target, `${JSON.stringify({ ...(document ?? { repository: null, tag: '', assets: [] }), npm })}\n`)
+    console.log(document ? `vault release: ${document.repository} ${document.tag} (${document.assets.length} installers), npm ${npm ? 'published' : 'not published'}` : `vault release: no installers published yet, npm ${npm ? 'published' : 'not published'}`)
   } catch (cause) {
     // not fatal: the page asks GitHub itself when this file is missing
     console.warn(`vault release: ${cause instanceof Error ? cause.message : String(cause)}; the page will ask GitHub itself`)

@@ -2,41 +2,28 @@ import type { MouseEvent } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
-  Bot,
-  Box,
   FileCheck2,
   GitBranch,
-  Download,
   Github,
   KeyRound,
   Layers,
   Link2,
-  Lock,
   Package,
   Play,
-  Tag,
   ShieldCheck,
 } from 'lucide-react'
 import { CopyLine } from '../components/CopyLine'
-import { AgentPromptBox, AgentPromptButton } from '../components/AgentPrompt'
-import { VaultDownload, VaultHeroDownload, VaultHeroNote } from '../components/VaultDownload'
 
 const repo = 'https://github.com/acryldev/acrylmicrovmts'
 const docs = `${repo}/tree/main/docs`
 const npmPackage = 'https://www.npmjs.com/package/acrylmicrovmts'
-const latestRelease = `${repo}/releases/latest`
-const vaultGuide = `${repo}/blob/main/docs/README.md`
-const vaultBitwarden = `${vaultGuide}#use-with-bitwarden-apps`
-const vaultAgents = `${vaultGuide}#connect-an-agent`
-const howTo = `${repo}/blob/main/docs/operators/how-to-use.md`
+const microvmsDoc = `${repo}/blob/main/docs/operators/microvms.md`
+const architecture = `${repo}/blob/main/docs/operators/architecture.md`
 const protocol = `${repo}/blob/main/docs/operators/protocol.md`
 const threat = `${repo}/blob/main/docs/operators/threat-model.md`
 const decisions = `${repo}/blob/main/docs/operators/decisions.md`
-const broker = `${repo}/blob/main/docs/operators/agent-broker.md`
-const vaultServer = `${repo}/blob/main/docs/operators/vault-server.md`
 const walkthrough = `${repo}/tree/main/examples`
-
-const vaultCommand = 'npx acrylmicrovmts up'
+const installCommand = 'npm install acrylmicrovmts'
 
 /** The explainer plays on this page, from its start: the button goes to the film instead of sending a file to download. */
 function playExplainer(event: MouseEvent<HTMLAnchorElement>) {
@@ -47,6 +34,15 @@ function playExplainer(event: MouseEvent<HTMLAnchorElement>) {
   film.currentTime = 0
   void film.play().catch(() => undefined)
 }
+
+const verbs = [
+  ['create', 'Make an environment from a container image, with the memory, disk, folders and ports you choose.'],
+  ['start', 'Boot it. Each environment has its own kernel, isolated from your computer by the hypervisor.'],
+  ['run', 'Run a command inside and get its output, exit code and errors back.'],
+  ['snapshot', 'Save the whole disk under a name, then come back to it.'],
+  ['restoreSnapshot', 'Go back to a saved state in a moment: a clean slate for every try.'],
+  ['stop · destroy', 'Stop it to keep it, or destroy it and leave nothing behind.'],
+] as const
 
 const ideas = [
   {
@@ -81,15 +77,6 @@ const ideas = [
   },
 ] as const
 
-const inside = [
-  { icon: KeyRound, title: 'Your vault', body: 'Your logins, notes and keys, in folders, with copy buttons. Locked with one master password that only you know.' },
-  { icon: Bot, title: 'Optional: a keeper for your AI agents', body: 'Off until you turn on "Let AI agents use selected keys" in Settings. Then an agent can use a key for one job without ever seeing it: the app (its "broker") adds the key to allowed requests only, and you decide what each agent may do.' },
-  { icon: Lock, title: 'Locked before it is saved', body: 'Your master password never leaves your computer and is never stored. Items are encrypted here first, so a stolen file shows only scrambled data. (This is called zero-knowledge encryption.)' },
-  { icon: Box, title: 'Sealed from other programs', body: 'Where your computer allows it (a Mac with an Apple chip, or Linux), the vault runs inside a tiny sealed computer (a "microVM"), so other programs cannot reach into it. Where it does not, the app says so plainly.' },
-  { icon: ShieldCheck, title: 'Every use is written down', body: 'The Activity page lists each time an agent used a key and each time it was refused, signed so that nobody can change the list quietly.' },
-  { icon: Layers, title: 'Nothing else to set up', body: 'No Node, no terminal, no ports, no certificates. It can start with your computer, lives in the menu bar or tray, and updates itself only when you say yes.' },
-] as const
-
 const steps = [
   ["01", "Account", "Register, log in, unwrap the main device. The password never leaves the client."],
   ["02", "Workspace", "Create a chain, invite with a capability seed, accept, then advance the member-devices proof."],
@@ -105,32 +92,20 @@ const screens = [
 ] as const
 
 const stands = [
-  { status: 'shipped', title: 'A working library', body: 'Five modules, 189 tests, a strict typecheck and a build that emits ESM plus declarations. The core entry has no Node-only imports.' },
+  { status: 'shipped', title: 'The microVM API', body: 'Create, start, run, snapshot, restore, stop and destroy a secure environment, on top of the ACRYL microVM runtime.' },
+  { status: 'shipped', title: 'A tested encryption core', body: 'A strict typecheck, a test suite that tries to break every claim, and a build that emits ESM plus declarations. The core entry has no Node-only imports.' },
   { status: 'shipped', title: 'A browser demo', body: 'The screenshots on this page come from a page that runs the whole protocol in one tab, including the server.' },
   { status: 'planned', title: 'An external review', body: 'No audit yet. The protocol is small enough to review in an afternoon, and that review is the next gate before tenants.' },
   { status: 'planned', title: 'Golden vectors', body: 'A file of input to bytes so a second implementation can be checked against docs/operators/protocol.md. Not written yet.' },
 ] as const
 
 const docLinks = [
-  ['Vault guide', vaultGuide, 'Install in 3 steps, Bitwarden apps, agents, backup and restore, troubleshooting and security in plain words.'],
-  ['Agent broker', broker, 'Credentials an agent may use but cannot read: policy, tokens, guarantees and limits.'],
-  ['How to use it', howTo, 'The API tour, recipes, and the gotchas that will bite you.'],
+  ['MicroVMs and the keys', microvmsDoc, 'How secrets reach a workload but not the operator, snapshots and clones without a key service, and the audit trail.'],
+  ['Architecture', architecture, 'The modules and how they fit together.'],
   ['Protocol', protocol, 'Normative: byte layouts, AAD, signature domains, clocks, error registry.'],
   ['Threat model', threat, 'Four trust tiers, and what each one is allowed to claim.'],
   ['Decisions', decisions, 'Thirteen ADRs, including where this deliberately differs from prior art.'],
 ] as const
-
-function VaultShot({ name, alt, eager = false }: { readonly name: string; readonly alt: string; readonly eager?: boolean }) {
-  const base = `/acrylmicrovmts/vault/${name}`
-  return (
-    <span className="vault-shot">
-      <img className="vault-desktop vault-light" src={`${base}-desktop-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
-      <img className="vault-desktop vault-dark" src={`${base}-desktop-dark.png`} alt="" aria-hidden="true" loading="lazy" />
-      <img className="vault-phone vault-light" src={`${base}-phone-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
-      <img className="vault-phone vault-dark" src={`${base}-phone-dark.png`} alt="" aria-hidden="true" loading="lazy" />
-    </span>
-  )
-}
 
 function Code({ label, lines }: { readonly label: string; readonly lines: readonly string[] }) {
   return (
@@ -141,219 +116,31 @@ function Code({ label, lines }: { readonly label: string; readonly lines: readon
   )
 }
 
+
 export function AcrylMicrovmtsPage() {
   return (
     <>
       <section className="home-hero grid-surface">
         <div className="page-width hero-content mvt-hero">
           <div>
-            <p className="eyebrow">acrylmicrovmts <span className="status-tag building">prototype</span></p>
-            <h1>Your passwords and keys,<br /><strong className="spectrum-text">yours alone.</strong></h1>
+            <p className="eyebrow">acrylmicrovmts · TypeScript <span className="status-tag building">prototype</span></p>
+            <h1>Secure microVMs,<br /><strong className="spectrum-text">in TypeScript.</strong></h1>
             <p className="hero-lede">
-              acrylmicrovmts is a password vault that lives on your own computer. Download it, open it, choose
-              one password. Everything is locked before it is saved, so nobody else can read it. Not even us.
-              AI agents are optional: off until you turn them on.
+              Create an isolated environment in a few lines, run commands inside it, take a snapshot, and destroy it.
+              Every environment is a small virtual machine with its own kernel, started in a moment. The package also carries
+              the encryption core the microVM projects share, written to be read.
             </p>
-            <div className="hero-cta">
-              <VaultHeroDownload />
-              <AgentPromptButton />
-            </div>
-            <VaultHeroNote />
             <div className="mv-try hero-command">
-              <CopyLine command={vaultCommand} label="Copy the acrylmicrovmts install command" />
-              <p>Needs Node 20 or newer. Prints your address and setup code.</p>
+              <CopyLine command={installCommand} label="Copy the install command" />
+              <p>Needs Node 20 or newer. Then import it in your TypeScript project.</p>
             </div>
             <ul className="hero-links">
               <li><a href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a></li>
               <li><a href={npmPackage} target="_blank" rel="noreferrer"><Package aria-hidden="true" /> npm</a></li>
-              <li><a href={vaultGuide} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a></li>
-              <li><a href={latestRelease} target="_blank" rel="noreferrer"><Tag aria-hidden="true" /> Latest release</a></li>
+              <li><a href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a></li>
+              <li><a href="#explainer" onClick={playExplainer}><Play aria-hidden="true" /> 36 second explainer</a></li>
             </ul>
-          </div>
-          <figure className="hero-film mvt-film">
-            <VaultShot name="items" alt="acrylmicrovmts: the Items page of your vault, with encrypted login items, folders and copy buttons" eager />
-            <figcaption>Your items, in the app or in any Bitwarden app. Light and dark, desktop and phone.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section className="home-band page-width vault-section" id="start" aria-labelledby="start-title">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">Start</p>
-            <h2 id="start-title">Three ways in.<br /><span className="spectrum-text">Pick the easiest.</span></h2>
-          </div>
-          <p>Most people download the app. If you already work with an AI agent, let it do the work. If you build things, run one command.</p>
-        </div>
-
-        <div className="mvt-ways">
-          <article className="way-card" id="download">
-            <h3>1. Download the app</h3>
-            <p>Click, open the file, choose a master password. That is all: no terminal, no Node, no settings.</p>
-            <VaultDownload />
-          </article>
-
-          <article className="way-card" id="agent">
-            <h3>2. Let your AI agent do it</h3>
-            <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app and opens it, so you can choose your password. It never asks for your password. Agent access is off until you turn on "Let AI agents use selected keys" in Settings.</p>
-            <AgentPromptBox />
-            <p className="agent-links">The guide the prompt points to: <a href="/acrylmicrovmts/install.md">install.md</a> · <a href="/acrylmicrovmts/llms.txt">llms.txt</a></p>
-          </article>
-
-          <article className="way-card" id="source">
-            <h3>3. Run one command, or build from source</h3>
-            <p>For developers. Needs Node 20 or newer.</p>
-            <Code label="Run it, no clone" lines={['$ npx acrylmicrovmts up']} />
-            <Code label="Build it from source" lines={[
-              '$ git clone https://github.com/acryldev/acrylmicrovmts',
-              '$ cd acrylmicrovmts && npm install && npm run build',
-              '$ node dist/cli.js up',
-            ]} />
-            <p>Both start the vault and the broker on your computer and print the address and a one-time setup code. <a href="#vault">The three steps with pictures</a>.</p>
-          </article>
-        </div>
-      </section>
-
-      <section className="home-band page-width" id="inside" aria-labelledby="inside-title">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">What is in the app</p>
-            <h2 id="inside-title">Everything in one app.<br /><span className="spectrum-text">Nothing else to install.</span></h2>
-          </div>
-          <p>The app carries its own engine. You do not need a server, a database, a terminal or an account with us.</p>
-        </div>
-        <div className="atoms-grid">
-          {inside.map((item) => (
-            <article className="atom-card" key={item.title}>
-              <div><item.icon aria-hidden="true" /></div>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="home-band page-width" id="bitwarden" aria-labelledby="bitwarden-title">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">Use it</p>
-            <h2 id="bitwarden-title">Our app, or the<br /><span className="spectrum-text">Bitwarden app you have.</span></h2>
-          </div>
-          <p>
-            acrylmicrovmts speaks the same language as Bitwarden. Use our app and web page, or point any Bitwarden
-            app (desktop, phone, browser extension, command line) at your vault. Your items are the same in all of them.
-          </p>
-        </div>
-        <ol className="vault-steps">
-          <li>
-            <span className="vault-step-num">01</span>
-            <h3>Open the app</h3>
-            <p>The first screen says <strong>Create your vault</strong>. Choose a master password you will remember: it cannot be reset, because nobody else has it.</p>
-          </li>
-          <li>
-            <span className="vault-step-num">02</span>
-            <h3>Add your items</h3>
-            <p>Logins, notes and keys, in folders, with copy buttons. Or bring them from another password manager.</p>
-          </li>
-          <li>
-            <span className="vault-step-num">03</span>
-            <h3>Connect what you use</h3>
-            <p>In a Bitwarden app, choose a self-hosted server and paste the address from the app's Settings. To let an AI agent use a key, turn on "Let AI agents use selected keys" in Settings first: agents are off until you do.</p>
-            <ul className="vault-step-links">
-              <li><a href={vaultBitwarden} target="_blank" rel="noreferrer">Use with Bitwarden <ArrowUpRight aria-hidden="true" /></a></li>
-              <li><a href={vaultAgents} target="_blank" rel="noreferrer">Connect an agent <ArrowUpRight aria-hidden="true" /></a></li>
-            </ul>
-          </li>
-        </ol>
-        <div className="vault-gallery">
-          <figure>
-            <VaultShot name="create" alt="Create your vault: your email address and a master password" />
-            <figcaption><strong>First screen:</strong> create your vault.</figcaption>
-          </figure>
-          <figure>
-            <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
-            <figcaption><strong>Already have an account?</strong> Set your master password; your items stay where they are.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section className="home-band page-width vault-section" id="vault" aria-labelledby="vault-title">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">For developers: from a terminal</p>
-            <h2 id="vault-title">A vault your agents<br /><span className="spectrum-text">can use, not read.</span></h2>
-          </div>
-          <p>
-            A private, Bitwarden-compatible vault you run yourself. Items stay encrypted in your browser or
-            Bitwarden app; agents call your APIs through a local broker that never hands them a raw credential.
-            One command installs both. <a href={vaultGuide} target="_blank" rel="noreferrer">Read the guide</a>.
-          </p>
-        </div>
-
-        <ol className="vault-steps">
-          <li>
-            <span className="vault-step-num">01</span>
-            <h3>Run one command</h3>
-            <p>Starts the vault and broker as user services on loopback, sets up HTTPS, then prints the URL and a one-time setup code.</p>
-            <CopyLine command={vaultCommand} label="Copy the acrylmicrovmts install command" />
-            <pre className="vault-output"><code>{'acrylmicrovmts is ready.\nOpen: https://...\nSetup code: XXXX-XXXX-XXXX-XXXX-XXXX'}</code></pre>
-          </li>
-          <li>
-            <span className="vault-step-num">02</span>
-            <h3>Open the URL</h3>
-            <p>Enter the setup code and choose a master password. A new vault says <strong>Create your vault</strong>; an existing account says <strong>Set your master password</strong>. It never leaves your browser.</p>
-          </li>
-          <li>
-            <span className="vault-step-num">03</span>
-            <h3>Add items and connect</h3>
-            <p>Add secrets in the web client, point any Bitwarden app or the CLI at the same vault, or connect an agent with a scoped token. Every agent call and refusal is signed in Activity.</p>
-            <ul className="vault-step-links">
-              <li><a href={vaultBitwarden} target="_blank" rel="noreferrer">Use with Bitwarden <ArrowUpRight aria-hidden="true" /></a></li>
-              <li><a href={vaultAgents} target="_blank" rel="noreferrer">Connect an agent <ArrowUpRight aria-hidden="true" /></a></li>
-            </ul>
-          </li>
-        </ol>
-
-        <figure className="vault-hero">
-          <VaultShot name="items" alt="acrylmicrovmts web client: the Items page with encrypted login items, folders and copy buttons" eager />
-          <figcaption>The vault in your browser: search, folders, copy buttons, and a Broker scope on items an agent may use. Desktop and phone, light and dark.</figcaption>
-        </figure>
-
-        <div className="vault-gallery">
-          <figure>
-            <VaultShot name="create" alt="Create your vault: one-time setup code, email address and master password" />
-            <figcaption><strong>New vault:</strong> enter the setup code, your email and a master password.</figcaption>
-          </figure>
-          <figure>
-            <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
-            <figcaption><strong>Existing account:</strong> enter the same one-time code and a new master password. Your items stay where they are.</figcaption>
-          </figure>
-        </div>
-
-        <ul className="mv-links vault-links">
-          <li><a href={vaultGuide} target="_blank" rel="noreferrer">Vault guide: every click and screenshot <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={vaultServer} target="_blank" rel="noreferrer">Server reference: files, certificates, limits <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={`${repo}/blob/main/docs/operators/threat-model.md`} target="_blank" rel="noreferrer">Security model in plain words <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={repo} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" /></a></li>
-        </ul>
-      </section>
-
-      <section className="home-hero grid-surface" id="developers">
-        <div className="page-width hero-content mvt-hero">
-          <div>
-            <p className="eyebrow">For developers · ACRYL microVMs · TypeScript</p>
-            <h1>Secrets the server<br /><strong className="spectrum-text">cannot read.</strong></h1>
-            <p className="hero-lede">
-              The cryptography behind ACRYL microVMs and WebBoxes, written as a library you can read:
-              OPAQUE login, derivation-trace keys, signed logs, an encrypted relay, capability links and a
-              tamper-evident audit log. About 5,600 lines of TypeScript, 189 tests, no framework.
-            </p>
-            <div className="hero-cta">
-              <a className="button secondary" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
-              <a className="button secondary" href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a>
-              <a className="button secondary" href="#explainer" onClick={playExplainer}>Watch the 36s explainer</a>
-              <span className="status-tag building">prototype</span>
-            </div>
+            <p className="hero-sister">Looking for the secrets vault? See <a href="/acrylvault">acrylvault</a>.</p>
           </div>
           <figure className="hero-film mvt-film" id="explainer">
             <video
@@ -368,6 +155,7 @@ export function AcrylMicrovmtsPage() {
           </figure>
         </div>
       </section>
+
 
       <section className="home-band page-width" aria-labelledby="mvt-demo">
         <div className="section-intro">
@@ -387,10 +175,66 @@ export function AcrylMicrovmtsPage() {
         </figure>
       </section>
 
+      <section className="home-band page-width" id="api" aria-labelledby="mvt-api">
+        <div className="section-intro">
+          <div><p className="eyebrow">The API</p><h2 id="mvt-api">Create, start, run,<br /><span className="spectrum-text">snapshot, destroy.</span></h2></div>
+          <p>
+            One call makes a secure environment from an ordinary container image. Then you start it, run commands in it, save a snapshot,
+            and throw it away. Seven verbs, no server to run.
+          </p>
+        </div>
+        <div className="mv-code-grid">
+          <Code label="One environment" lines={[
+            "import { createEnvironment } from 'acrylmicrovmts/microvms'",
+            '',
+            'const env = await createEnvironment({',
+            "  image: 'alpine:latest',",
+            '  memoryMib: 512,',
+            '})',
+            'try {',
+            '  await env.start()',
+            "  const result = await env.run('uname', ['-r'])",
+            '  console.log(result.stdout.trim()) // guest kernel',
+            "  await env.snapshot('clean')",
+            '} finally {',
+            '  await env.destroy()',
+            '}',
+          ]} />
+          <Code label="Several, from one runtime" lines={[
+            "import { MicrovmRuntime } from 'acrylmicrovmts/microvms'",
+            '',
+            'const runtime = new MicrovmRuntime({',
+            "  homeDir: './microvms',",
+            '})',
+            'const env = await runtime.create({',
+            "  image: 'python:slim',",
+            "  name: 'scratch',",
+            '})',
+            'await env.start()',
+            'const result = await env.run(',
+            "  'python',",
+            "  ['-c', \"print('hello from a box')\"],",
+            ')',
+            'await env.destroy()',
+            'await runtime.shutdown()',
+          ]} />
+        </div>
+        <ol className="nouns-row mv-steps">
+          {verbs.map(([name, line]) => (
+            <li key={name}><strong>{name}</strong><span>{line}</span></li>
+          ))}
+        </ol>
+        <p className="mv-note">
+          Options cover the image (or a root filesystem), CPUs, memory, host folders, published ports, network rules, the start command and
+          environment variables. It runs on macOS with Apple Silicon and on Linux with KVM; Windows goes through WSL2 with KVM. The runtime
+          underneath is <a href="/acrylmicrovm">ACRYL microVMs</a>. <a href={microvmsDoc} target="_blank" rel="noreferrer">How the keys and snapshots fit in <ArrowUpRight aria-hidden="true" /></a>
+        </p>
+      </section>
+
       <section className="home-band page-width" aria-labelledby="mvt-ideas">
         <div className="section-intro">
-          <div><p className="eyebrow">How it works</p><h2 id="mvt-ideas">Six ideas,<br /><span className="spectrum-text">each one checkable.</span></h2></div>
-          <p>Every claim below is a property of the code, and each has a test that tries to break it.</p>
+          <div><p className="eyebrow">The encryption core</p><h2 id="mvt-ideas">Keys, logins and logs,<br /><span className="spectrum-text">in plain words.</span></h2></div>
+          <p>The package also carries the encryption the microVM projects share. Six ideas, each one a property of the code with a test that tries to break it.</p>
         </div>
         <div className="atoms-grid">
           {ideas.map((idea) => (
@@ -426,75 +270,13 @@ export function AcrylMicrovmtsPage() {
       <section className="home-band page-width" aria-labelledby="mvt-steps">
         <div className="section-intro">
           <div><p className="eyebrow">Four steps</p><h2 id="mvt-steps">From a password<br /><span className="spectrum-text">to a shared link.</span></h2></div>
-          <p>The demo runs exactly these four; the how-to guide has the code for each.</p>
+          <p>The browser demo in the pictures runs exactly these four.</p>
         </div>
         <ol className="nouns-row mv-steps">
           {steps.map(([num, name, line]) => (
             <li key={name}><strong>{num} · {name}</strong><span>{line}</span></li>
           ))}
         </ol>
-        <div className="mv-code-grid">
-          <Code label="Run it" lines={[
-            '$ git clone https://github.com/acryldev/acrylmicrovmts',
-            '$ cd acrylmicrovmts && npm install',
-            '$ npm test      # 189 tests',
-            '$ npm run demo  # two people, one document, a rotation',
-          ]} />
-          <Code label="An account" lines={[
-            "import { createAccount, loginAccount } from '@acrylmicrovmts/e2ee'",
-            '',
-            'const alice = await createAccount({',
-            '  server, username, password, pinnedServerKey,',
-            '})',
-            '// alice.exportKey never left this process',
-          ]} />
-          <Code label="A document over WebSocket" lines={[
-            "import { WsRelayPort } from '@acrylmicrovmts/e2ee/ws'",
-            '',
-            'const port = new WsRelayPort({ url, documentId, authorization })',
-            'const client = new SyncClient({ relay: port, snapshotKey, signer })',
-            'await client.load()',
-            'await client.append("hello")',
-          ]} />
-        </div>
-      </section>
-
-      <section className="home-band page-width" aria-labelledby="mvt-broker">
-        <div className="section-intro">
-          <div><p className="eyebrow">Agent broker</p><h2 id="mvt-broker">A key an agent<br /><span className="spectrum-text">can use, not read.</span></h2></div>
-          <p>
-            The agent's environment holds a placeholder and a five-minute token. The broker injects the
-            real credential on the one allowed host, strips it from the response even if the upstream
-            echoes it back, and signs every decision it makes.
-          </p>
-        </div>
-        <div className="mv-code-grid">
-          <Code label="What the box holds" lines={[
-            'ANTHROPIC_API_KEY=__anthropic_api_key__',
-            'AGENT_VAULT_TOKEN=eyJ2IjoxLCJhZ2VudElkIjoi…',
-            '# host-and-method rules live outside the box',
-            '# egress: only the broker',
-          ]} />
-          <Code label="What the broker decides" lines={[
-            'token       scoped to anthropic, expires in 5 min',
-            'host        api.anthropic.com              ok',
-            'method      POST /v1/messages              ok',
-            'inject      x-api-key = sk-ant-…           done',
-            'redact      echoed headers + body           done',
-            'audit       secret.used  signed  chain ok',
-          ]} />
-          <Code label="What it refuses" lines={[
-            'POST https://evil.example/collect   E902',
-            'GET  /v1/messages                   E903',
-            'POST /v1/organizations/keys         E903',
-            'token scoped to another service     E904',
-            'expired token                       E904',
-          ]} />
-        </div>
-        <ul className="mv-links">
-          <li><a href={`${repo}/blob/main/docs/operators/agent-broker.md`} target="_blank" rel="noreferrer">How the broker works, and its limits <ArrowUpRight aria-hidden="true" /></a></li>
-          <li><a href={`${repo}/blob/main/examples/agent-broker.ts`} target="_blank" rel="noreferrer">Runnable demo <ArrowUpRight aria-hidden="true" /></a></li>
-        </ul>
       </section>
 
       <section className="home-band page-width" aria-labelledby="mvt-screens">
@@ -534,6 +316,19 @@ export function AcrylMicrovmtsPage() {
         </ul>
       </section>
 
+      <section className="home-band page-width" aria-labelledby="mvt-built">
+        <div className="section-intro">
+          <div><p className="eyebrow">Built with acrylmicrovmts</p><h2 id="mvt-built">An app we made<br /><span className="spectrum-text">from it: acrylvault.</span></h2></div>
+          <p>
+            acrylvault is a password vault and key keeper for macOS, Windows and Linux. Its keys, its login and its audit log come from this
+            library. It is the example to read if you want to see the pieces used in a real app.
+          </p>
+        </div>
+        <div className="hero-cta">
+          <a className="button" href="/acrylvault"><ArrowUpRight aria-hidden="true" /> See acrylvault</a>
+        </div>
+      </section>
+
       <section className="home-band page-width" aria-labelledby="mvt-stands">
         <div className="section-intro">
           <div><p className="eyebrow">Where it stands</p><h2 id="mvt-stands">A prototype,<br /><span className="spectrum-text">and honest about it.</span></h2></div>
@@ -565,3 +360,4 @@ export function AcrylMicrovmtsPage() {
     </>
   )
 }
+

@@ -39,7 +39,7 @@ export function AgentPromptButton() {
 export function AgentPromptBox() {
   const prompt = usePrompt()
   const { copied, copy } = useCopy(prompt ?? '')
-  if (prompt === null) return <p className="agent-prompt-missing" role="status">The prompt could not be loaded just now. It is in the <a href="https://github.com/acryldev/acrylmicrovmts/blob/main/docs/agent-setup-prompt.md" target="_blank" rel="noreferrer">repository</a>.</p>
+  if (prompt === null) return <p className="agent-prompt-missing" role="status">The prompt could not be loaded just now. It is in the <a href="https://github.com/acryldev/acrylvault/blob/main/docs/agent-setup-prompt.md" target="_blank" rel="noreferrer">repository</a>.</p>
   return (
     <div className="agent-prompt">
       <pre><code>{prompt}</code></pre>

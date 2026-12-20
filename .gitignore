@@ -142,7 +142,9 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
-# Generated at build time from the engine repository (scripts/sync-acrylmicrovmts-docs.mjs)
+# Generated at build time from the acrylvault repository (scripts/sync-acrylvault-docs.mjs)
 public/acrylmicrovmts/install.md
 public/acrylmicrovmts/llms.txt
-public/acrylmicrovmts/release.json
+public/acrylvault/install.md
+public/acrylvault/llms.txt
+public/acrylvault/release.json
