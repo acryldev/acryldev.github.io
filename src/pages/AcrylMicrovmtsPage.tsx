@@ -2,6 +2,8 @@ import type { MouseEvent } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
+  Bot,
+  Box,
   FileCheck2,
   GitBranch,
   Download,
@@ -9,11 +11,13 @@ import {
   KeyRound,
   Layers,
   Link2,
+  Lock,
   Play,
   ShieldCheck,
 } from 'lucide-react'
 import { CopyLine } from '../components/CopyLine'
-import { VaultDownload } from '../components/VaultDownload'
+import { AgentPromptBox, AgentPromptButton } from '../components/AgentPrompt'
+import { VaultDownload, VaultHeroDownload } from '../components/VaultDownload'
 
 const repo = 'https://github.com/acryldev/acrylmicrovmts'
 const docs = `${repo}/tree/main/docs`
@@ -73,6 +77,15 @@ const ideas = [
   },
 ] as const
 
+const inside = [
+  { icon: KeyRound, title: 'Your vault', body: 'Your logins, notes and keys, in folders, with copy buttons. Locked with one master password that only you know.' },
+  { icon: Bot, title: 'A keeper for your AI agents', body: 'An agent can use a key for one job without ever seeing it. The app (its "broker") adds the key to allowed requests only. You decide what each agent may do.' },
+  { icon: Lock, title: 'Locked before it is saved', body: 'Your master password never leaves your computer and is never stored. Items are encrypted here first, so a stolen file shows only scrambled data. (This is called zero-knowledge encryption.)' },
+  { icon: Box, title: 'Sealed from other programs', body: 'Where your computer allows it (a Mac with an Apple chip, or Linux), the vault runs inside a tiny sealed computer (a "microVM"), so other programs cannot reach into it. Where it does not, the app says so plainly.' },
+  { icon: ShieldCheck, title: 'Every use is written down', body: 'The Activity page lists each time an agent used a key and each time it was refused, signed so that nobody can change the list quietly.' },
+  { icon: Layers, title: 'Nothing else to set up', body: 'No Node, no terminal, no ports, no certificates. It can start with your computer, lives in the menu bar or tray, and updates itself only when you say yes.' },
+] as const
+
 const steps = [
   ["01", "Account", "Register, log in, unwrap the main device. The password never leaves the client."],
   ["02", "Workspace", "Create a chain, invite with a capability seed, accept, then advance the member-devices proof."],
@@ -130,54 +143,130 @@ export function AcrylMicrovmtsPage() {
       <section className="home-hero grid-surface">
         <div className="page-width hero-content mvt-hero">
           <div>
-            <p className="eyebrow">ACRYL microVMs · TypeScript</p>
-            <h1>Secrets the server<br /><strong className="spectrum-text">cannot read.</strong></h1>
+            <p className="eyebrow">ACRYL Vault <span className="status-tag building">prototype</span></p>
+            <h1>Your passwords and keys,<br /><strong className="spectrum-text">yours alone.</strong></h1>
             <p className="hero-lede">
-              The cryptography behind ACRYL microVMs and WebBoxes, written as a library you can read:
-              OPAQUE login, derivation-trace keys, signed logs, an encrypted relay, capability links and a
-              tamper-evident audit log. About 5,600 lines of TypeScript, 189 tests, no framework.
+              A password vault that lives on your own computer, and keeps the keys your AI agents use.
+              Download it, open it, choose one password. Everything is locked before it is saved, so nobody
+              else can read it. Not even us.
             </p>
             <div className="hero-cta">
-              <a className="button" href="#download"><Download aria-hidden="true" /> Download ACRYL Vault</a>
-              <a className="button secondary" href="#vault"><ShieldCheck aria-hidden="true" /> Terminal: 3 steps</a>
-              <a className="button secondary" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
-              <a className="button secondary" href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a>
-              <a className="button secondary" href="#explainer" onClick={playExplainer}>Watch the 36s explainer</a>
-              <span className="status-tag building">prototype</span>
+              <VaultHeroDownload />
+              <AgentPromptButton />
             </div>
+            <p className="hero-ways">Three ways to start: <a href="#download">download the app</a>, <a href="#agent">let your AI agent install it</a>, or <a href="#source">run one command</a>.</p>
           </div>
-          <figure className="hero-film mvt-film" id="explainer">
-            <video
-              id="explainer-video"
-              controls
-              src="/acrylmicrovmts/how-it-works.mp4"
-              poster="/acrylmicrovmts/how-it-works.jpg"
-              autoPlay muted loop playsInline preload="metadata"
-              aria-label="How the ACRYL e2ee core works: a password becomes a key the server never sees; one workspace key is wrapped per device and derived into every other key; the relay verifies signatures and clocks without decrypting; a capability link keeps its key in the URL fragment; the server holds nothing but ciphertext"
-            />
-            <figcaption>The whole design in 36 seconds. Silent, looped, rendered from the repository.</figcaption>
+          <figure className="hero-film mvt-film">
+            <VaultShot name="items" alt="ACRYL Vault: the Items page with encrypted login items, folders and copy buttons" eager />
+            <figcaption>Your items, in the app or in any Bitwarden app. Light and dark, desktop and phone.</figcaption>
           </figure>
         </div>
       </section>
 
-      <section className="home-band page-width vault-section" id="download" aria-labelledby="download-title">
+      <section className="home-band page-width vault-section" id="start" aria-labelledby="start-title">
         <div className="section-intro">
           <div>
-            <p className="eyebrow">ACRYL Vault app</p>
-            <h2 id="download-title">Download it,<br /><span className="spectrum-text">open it, choose a password.</span></h2>
+            <p className="eyebrow">Start</p>
+            <h2 id="start-title">Three ways in.<br /><span className="spectrum-text">Pick the easiest.</span></h2>
+          </div>
+          <p>Most people download the app. If you already work with an AI agent, let it do the work. If you build things, run one command.</p>
+        </div>
+
+        <div className="mvt-ways">
+          <article className="way-card" id="download">
+            <h3>1. Download the app</h3>
+            <p>Click, open the file, choose a master password. That is all: no terminal, no Node, no settings.</p>
+            <VaultDownload />
+          </article>
+
+          <article className="way-card" id="agent">
+            <h3>2. Let your AI agent do it</h3>
+            <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app, opens it, and connects itself after you have chosen your password. It never asks for your password.</p>
+            <AgentPromptBox />
+            <p className="agent-links">The guide the prompt points to: <a href="/acrylmicrovmts/install.md">install.md</a> · <a href="/acrylmicrovmts/llms.txt">llms.txt</a></p>
+          </article>
+
+          <article className="way-card" id="source">
+            <h3>3. Run one command, or build from source</h3>
+            <p>For developers. Needs Node 20 or newer.</p>
+            <Code label="Run it, no clone" lines={['$ npx acrylmicrovmts up']} />
+            <Code label="Build it from source" lines={[
+              '$ git clone https://github.com/acryldev/acrylmicrovmts',
+              '$ cd acrylmicrovmts && npm install && npm run build',
+              '$ node dist/cli.js up',
+            ]} />
+            <p>Both start the vault and the broker on your computer and print the address and a one-time setup code. <a href="#vault">The three steps with pictures</a>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="home-band page-width" id="inside" aria-labelledby="inside-title">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">What is in the app</p>
+            <h2 id="inside-title">Everything in one app.<br /><span className="spectrum-text">Nothing else to install.</span></h2>
+          </div>
+          <p>The app carries its own engine. You do not need a server, a database, a terminal or an account with us.</p>
+        </div>
+        <div className="atoms-grid">
+          {inside.map((item) => (
+            <article className="atom-card" key={item.title}>
+              <div><item.icon aria-hidden="true" /></div>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-band page-width" id="bitwarden" aria-labelledby="bitwarden-title">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">Use it</p>
+            <h2 id="bitwarden-title">Our app, or the<br /><span className="spectrum-text">Bitwarden app you have.</span></h2>
           </div>
           <p>
-            One installer carries the vault, the agent broker and everything they need. Your items are encrypted on your own
-            computer; nothing is sent to us.
+            ACRYL Vault speaks the same language as Bitwarden. Use our app and web page, or point any Bitwarden
+            app (desktop, phone, browser extension, command line) at your vault. Your items are the same in all of them.
           </p>
         </div>
-        <VaultDownload />
+        <ol className="vault-steps">
+          <li>
+            <span className="vault-step-num">01</span>
+            <h3>Open the app</h3>
+            <p>The first screen says <strong>Create your vault</strong>. Choose a master password you will remember: it cannot be reset, because nobody else has it.</p>
+          </li>
+          <li>
+            <span className="vault-step-num">02</span>
+            <h3>Add your items</h3>
+            <p>Logins, notes and keys, in folders, with copy buttons. Or bring them from another password manager.</p>
+          </li>
+          <li>
+            <span className="vault-step-num">03</span>
+            <h3>Connect what you use</h3>
+            <p>In a Bitwarden app, choose a self-hosted server and paste the address from the app's Settings. To let an AI agent use a key, add it on the Agents page.</p>
+            <ul className="vault-step-links">
+              <li><a href={vaultBitwarden} target="_blank" rel="noreferrer">Use with Bitwarden <ArrowUpRight aria-hidden="true" /></a></li>
+              <li><a href={vaultAgents} target="_blank" rel="noreferrer">Connect an agent <ArrowUpRight aria-hidden="true" /></a></li>
+            </ul>
+          </li>
+        </ol>
+        <div className="vault-gallery">
+          <figure>
+            <VaultShot name="create" alt="Create your vault: your email address and a master password" />
+            <figcaption><strong>First screen:</strong> create your vault.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
+            <figcaption><strong>Already have an account?</strong> Set your master password; your items stay where they are.</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className="home-band page-width vault-section" id="vault" aria-labelledby="vault-title">
         <div className="section-intro">
           <div>
-            <p className="eyebrow">ACRYL Vault</p>
+            <p className="eyebrow">For developers: from a terminal</p>
             <h2 id="vault-title">A vault your agents<br /><span className="spectrum-text">can use, not read.</span></h2>
           </div>
           <p>
@@ -233,6 +322,37 @@ export function AcrylMicrovmtsPage() {
           <li><a href={`${repo}/blob/main/docs/operators/threat-model.md`} target="_blank" rel="noreferrer">Security model in plain words <ArrowUpRight aria-hidden="true" /></a></li>
           <li><a href={repo} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" /></a></li>
         </ul>
+      </section>
+
+      <section className="home-hero grid-surface" id="developers">
+        <div className="page-width hero-content mvt-hero">
+          <div>
+            <p className="eyebrow">For developers · ACRYL microVMs · TypeScript</p>
+            <h1>Secrets the server<br /><strong className="spectrum-text">cannot read.</strong></h1>
+            <p className="hero-lede">
+              The cryptography behind ACRYL microVMs and WebBoxes, written as a library you can read:
+              OPAQUE login, derivation-trace keys, signed logs, an encrypted relay, capability links and a
+              tamper-evident audit log. About 5,600 lines of TypeScript, 189 tests, no framework.
+            </p>
+            <div className="hero-cta">
+              <a className="button secondary" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
+              <a className="button secondary" href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a>
+              <a className="button secondary" href="#explainer" onClick={playExplainer}>Watch the 36s explainer</a>
+              <span className="status-tag building">prototype</span>
+            </div>
+          </div>
+          <figure className="hero-film mvt-film" id="explainer">
+            <video
+              id="explainer-video"
+              controls
+              src="/acrylmicrovmts/how-it-works.mp4"
+              poster="/acrylmicrovmts/how-it-works.jpg"
+              autoPlay muted loop playsInline preload="metadata"
+              aria-label="How the ACRYL e2ee core works: a password becomes a key the server never sees; one workspace key is wrapped per device and derived into every other key; the relay verifies signatures and clocks without decrypting; a capability link keeps its key in the URL fragment; the server holds nothing but ciphertext"
+            />
+            <figcaption>The whole design in 36 seconds. Silent, looped, rendered from the repository.</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className="home-band page-width" aria-labelledby="mvt-demo">

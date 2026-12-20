@@ -1218,6 +1218,18 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
   .vault-output { font-size: 9px; }
 }
 
+.hero-download { display: grid; gap: 8px; }
+.hero-download p { margin: 0; color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.hero-download p a, .hero-ways a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.hero-cta { align-items: flex-start; }
+.hero-ways { margin: 0; color: var(--muted-foreground); font-size: 14px; }
+.mvt-ways { display: grid; gap: 16px; margin-top: 8px; }
+.mvt-ways .way-card { scroll-margin-top: 90px; }
+.mvt-ways .way-card > p { flex: none; }
+.agent-prompt { display: grid; gap: 12px; }
+.agent-prompt pre { margin: 0; padding: 16px 18px; overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--surface, var(--muted)); font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-prompt .button { width: max-content; max-width: 100%; }
+.agent-links { font-size: 13px; }
 .vault-download { display: grid; gap: 14px; margin-top: 8px; }
 .vault-download ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .vault-download li { display: grid; gap: 6px; }
@@ -1225,3 +1237,7 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .vault-download li span { color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; }
 .vault-download p { max-width: 70ch; margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
 .vault-download .button { width: max-content; max-width: 100%; }
+.mvt-hero h1 { max-width: 20ch; }
+.hero-download .button { width: max-content; max-width: 100%; }
+.mvt-hero .eyebrow .status-tag { margin-left: 8px; vertical-align: middle; }
+.hero-download p { max-width: 22rem; }
