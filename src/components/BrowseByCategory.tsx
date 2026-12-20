@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { CategoryIcon } from './CategoryIcon'
 import { BLEND_REGISTRY_SITE, type BlendTaxonomyCategory } from '../lib/registries'
 
 /** Where a Blend's author publishes it: a pull request to the registry repository, or automatic discovery by its README. */
@@ -23,7 +24,7 @@ export function BrowseByCategory({ taxonomy }: { readonly taxonomy: readonly Ble
             const href = category.page ?? `${BLEND_REGISTRY_SITE}/${category.slug}`
             return (
               <a key={category.slug} href={href} data-test="taxonomy-category" data-category={category.slug} className="group border-b border-r border-border bg-background p-5 hover:bg-muted">
-                <span className="font-mono text-[10px] text-muted-foreground">{String(category.number).padStart(2, '0')}</span>
+                <span className="flex items-center justify-between"><span data-test="category-number" className="font-mono text-[10px] text-muted-foreground">{String(category.number).padStart(2, '0')}</span><CategoryIcon icon={category.icon} size={20} className="text-accent-foreground" /></span>
                 <h3 className="mt-5 text-base font-semibold">{category.name}</h3>
                 <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted-foreground">{category.subs.slice(0, 3).map((sub) => sub.name).join(' · ')}</p>
                 <ArrowRight size={14} aria-hidden="true" className="mt-4 transition-transform group-hover:translate-x-1" />

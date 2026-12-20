@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blendCategory, blendFileUrl, blendManifestUrl, blendMatches, blendPageUrl, blendScreenshotUrl, facetCounts, matches, newAppCommand, parseBlendCatalog, parseBlendIndex, parseBlendTaxonomy, parsePluginIndex } from './registries'
+import { blendCategory, blendFileUrl, blendManifestUrl, blendMatches, blendPageUrl, blendScreenshotUrl, facetCounts, matches, newAppCommand, parseBlendCatalog, parseBlendIndex, parseBlendTaxonomy, parseCategoryIcon, parsePluginIndex } from './registries'
 
 // Real entries from the two live indexes (2026-10-19), shortened.
 const gtd = { id: 'acryl.gtd', name: 'GTD Planner', kind: 'Blueprint', version: '0.1.0', path: 'blends/acryl.gtd', license: 'MIT', category: 'productivity', description: 'Getting Things Done.', parent: 'acryl.blank', runtime: 'acryl' }
@@ -169,5 +169,23 @@ describe('the shared Blends catalog', () => {
     const [notes] = parseBlendIndex({ formatVersion: 1, entries: [community] })
     expect(blendFileUrl(notes!, 'docs/screenshots.json')).toBe('https://raw.githubusercontent.com/inboxxobni/team-notes/v0.1.0/docs/screenshots.json')
     expect(blendScreenshotUrl(notes!)).toBe('https://raw.githubusercontent.com/inboxxobni/team-notes/v0.1.0/docs/screenshot.png')
+  })
+})
+
+describe('the category pictogram', () => {
+  it('is taken from the registry as plain outline shapes, and nothing else', () => {
+    expect(parseCategoryIcon({ name: 'cpu', nodes: [['path', { d: 'M1 1', onload: 'evil()', style: 'x' }], ['script', { d: 'alert(1)' }], ['rect', { x: '4', width: 7 }]] }))
+      .toEqual({ name: 'cpu', nodes: [['path', { d: 'M1 1' }], ['rect', { x: '4' }]] })
+    expect(parseCategoryIcon({ name: 'x', nodes: [['script', {}]] })).toBeUndefined()
+    expect(parseCategoryIcon({ nodes: [['path', { d: 'M1 1' }]] })).toBeUndefined()
+    expect(parseCategoryIcon(undefined)).toBeUndefined()
+  })
+
+  it('rides along with the category, and a category without one has none', () => {
+    const parsed = parseBlendTaxonomy({ taxonomy: [
+      { number: 23, name: 'Healthcare', slug: 'healthcare', icon: { name: 'heart-pulse', nodes: [['path', { d: 'M1 1' }]] }, subs: [] },
+      { number: 24, name: 'Finance', slug: 'finance', subs: [] },
+    ] })
+    expect(parsed.map((category) => [category.number, category.icon?.name])).toEqual([[23, 'heart-pulse'], [24, undefined]])
   })
 })

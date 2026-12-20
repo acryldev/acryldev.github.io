@@ -70,11 +70,19 @@ export interface BlendTaxonomySub {
   readonly page?: string
 }
 
+/** A category's pictogram as the registry publishes it: the shapes of a 24 by 24 outline icon (Lucide's own form). */
+export interface BlendCategoryIcon {
+  readonly name: string
+  readonly nodes: readonly (readonly [string, Readonly<Record<string, string>>])[]
+}
+
 /** One category in the registry's taxonomy, in the registry's own order. */
 export interface BlendTaxonomyCategory {
   readonly number: number
   readonly name: string
   readonly slug: string
+  /** Absent when the registry gave none or an unreadable one: the page draws the neutral icon. */
+  readonly icon?: BlendCategoryIcon
   readonly page?: string
   readonly subs: readonly BlendTaxonomySub[]
 }
@@ -222,6 +230,22 @@ export function parsePluginEntry(value: unknown): PluginEntry | null {
   return { id, name, description, category, compatibility, publisher, repo, page, acrylPackage: value.acrylPackage, provides, consumes, ...(release ? { release } : {}) }
 }
 
+/** Only the shapes and attributes of a plain outline icon are taken from the registry file: anything else (a script, a link, an event) is dropped. */
+const ICON_SHAPES = new Set(['path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse'])
+const ICON_ATTRIBUTES = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'width', 'height', 'points'])
+
+export function parseCategoryIcon(raw: unknown): BlendCategoryIcon | undefined {
+  if (!isRecord(raw) || typeof raw.name !== 'string' || raw.name === '' || !Array.isArray(raw.nodes)) return undefined
+  const nodes = raw.nodes.flatMap((node): BlendCategoryIcon['nodes'] => {
+    if (!Array.isArray(node) || typeof node[0] !== 'string' || !ICON_SHAPES.has(node[0])) return []
+    const attributes = Object.fromEntries(
+      Object.entries(isRecord(node[1]) ? node[1] : {}).filter((entry): entry is [string, string] => ICON_ATTRIBUTES.has(entry[0]) && typeof entry[1] === 'string' && entry[1].length < 4000),
+    )
+    return [[node[0], attributes]]
+  })
+  return nodes.length === 0 ? undefined : { name: raw.name, nodes }
+}
+
 /** The registry's full software taxonomy from the catalog's `taxonomy` list; malformed categories and subcategories are skipped. */
 export function parseBlendTaxonomy(document: unknown): readonly BlendTaxonomyCategory[] {
   if (!isRecord(document) || !Array.isArray(document.taxonomy)) return []
@@ -240,7 +264,8 @@ export function parseBlendTaxonomy(document: unknown): readonly BlendTaxonomyCat
     })
     const number = typeof item.number === 'number' && Number.isInteger(item.number) && item.number > 0 ? item.number : index + 1
     const page = https(item.page)
-    return [{ number, name, slug, ...(page ? { page } : {}), subs }]
+    const icon = parseCategoryIcon(item.icon)
+    return [{ number, name, slug, ...(icon ? { icon } : {}), ...(page ? { page } : {}), subs }]
   })
 }
 

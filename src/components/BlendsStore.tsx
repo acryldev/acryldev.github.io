@@ -18,6 +18,7 @@ import {
 } from '../lib/blend-store'
 import { PromptCopyButton } from './PromptCopyButton'
 import { OpenInControlCenter } from './OpenInControlCenter'
+import { CategoryIcon } from './CategoryIcon'
 
 /** How many cards the store shows before "Show more"; a filter or a search starts again at the first page. */
 const PAGE_SIZE = 48
@@ -113,11 +114,11 @@ export function BlendsStore({ entries, taxonomy }: { readonly entries: readonly 
                 <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
               </summary>
               <div className="border-t border-border p-2">
-                <CategoryRail categories={categories} active={search.cat} total={originItems.length} onPick={pickCategory} />
+                <CategoryRail taxonomy={taxonomy} categories={categories} active={search.cat} total={originItems.length} onPick={pickCategory} />
               </div>
             </details>
             <nav aria-label="Categories" className="hidden flex-col gap-0.5 lg:flex">
-              <CategoryRail categories={categories} active={search.cat} total={originItems.length} onPick={pickCategory} />
+              <CategoryRail taxonomy={taxonomy} categories={categories} active={search.cat} total={originItems.length} onPick={pickCategory} />
             </nav>
           </aside>
 
@@ -155,7 +156,7 @@ export function BlendsStore({ entries, taxonomy }: { readonly entries: readonly 
   )
 }
 
-function CategoryRail({ categories, active, total, onPick }: { readonly categories: readonly StoreCategory[]; readonly active: string; readonly total: number; readonly onPick: (slug: string) => void }) {
+function CategoryRail({ taxonomy, categories, active, total, onPick }: { readonly taxonomy: readonly BlendTaxonomyCategory[]; readonly categories: readonly StoreCategory[]; readonly active: string; readonly total: number; readonly onPick: (slug: string) => void }) {
   return (
     <>
       <button type="button" aria-pressed={active === ''} onClick={() => onPick('')} className={railItem(active === '')}>
@@ -163,7 +164,7 @@ function CategoryRail({ categories, active, total, onPick }: { readonly categori
       </button>
       {categories.map((category) => (
         <button key={category.slug} type="button" aria-pressed={active === category.slug} onClick={() => onPick(category.slug)} className={railItem(active === category.slug)}>
-          <span>{category.name}</span><span className="tabular-nums">{category.count}</span>
+          <span className="flex min-w-0 items-center gap-2"><CategoryIcon icon={taxonomy.find((entry) => entry.slug === category.slug)?.icon} size={16} /><span className="truncate">{category.name}</span></span><span className="tabular-nums">{category.count}</span>
         </button>
       ))}
     </>
@@ -187,7 +188,7 @@ function StoreCard({ item, taxonomy, onCategory }: { readonly item: Placed<Blend
   const href = webboxesStartUrl(entry)
   const detail = blendPageUrl(entry)
   return (
-    <article data-test="blend-store-card" data-blend={entry.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-input">
+    <article data-test="blend-store-card" data-blend={entry.id} data-version={entry.version} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-input">
       <a href={detail} target="_blank" rel="noreferrer" aria-label={`Open ${entry.name}`} className="block"><BlendThumb entry={entry} /></a>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
