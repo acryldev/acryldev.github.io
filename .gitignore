@@ -148,3 +148,6 @@ public/acrylmicrovmts/llms.txt
 public/acrylvault/install.md
 public/acrylvault/llms.txt
 public/acrylvault/release.json
+
+# Written by the deploy (scripts/sync-stars.mjs); never committed, so a build that cannot reach GitHub cannot ship an old number
+public/stars.json
