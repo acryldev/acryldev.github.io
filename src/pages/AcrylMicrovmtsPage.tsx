@@ -1,4 +1,3 @@
-import type { MouseEvent } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
@@ -9,7 +8,6 @@ import {
   Layers,
   Link2,
   Package,
-  Play,
   ShieldCheck,
 } from 'lucide-react'
 import { CopyLine } from '../components/CopyLine'
@@ -24,16 +22,6 @@ const threat = `${repo}/blob/main/docs/operators/threat-model.md`
 const decisions = `${repo}/blob/main/docs/operators/decisions.md`
 const walkthrough = `${repo}/tree/main/examples`
 const installCommand = 'npm install acrylmicrovmts'
-
-/** The explainer plays on this page, from its start: the button goes to the film instead of sending a file to download. */
-function playExplainer(event: MouseEvent<HTMLAnchorElement>) {
-  const film = document.getElementById('explainer-video') as HTMLVideoElement | null
-  if (!film) return
-  event.preventDefault()
-  film.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  film.currentTime = 0
-  void film.play().catch(() => undefined)
-}
 
 const verbs = [
   ['create', 'Make an environment from a container image, with the memory, disk, folders and ports you choose.'],
@@ -138,21 +126,9 @@ export function AcrylMicrovmtsPage() {
               <li><a href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a></li>
               <li><a href={npmPackage} target="_blank" rel="noreferrer"><Package aria-hidden="true" /> npm</a></li>
               <li><a href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a></li>
-              <li><a href="#explainer" onClick={playExplainer}><Play aria-hidden="true" /> 36 second explainer</a></li>
             </ul>
             <p className="hero-sister">Looking for the secrets vault? See <a href="/acrylvault">acrylvault</a>.</p>
           </div>
-          <figure className="hero-film mvt-film" id="explainer">
-            <video
-              id="explainer-video"
-              controls
-              src="/acrylmicrovmts/how-it-works.mp4"
-              poster="/acrylmicrovmts/how-it-works.jpg"
-              autoPlay muted loop playsInline preload="metadata"
-              aria-label="How the ACRYL e2ee core works: a password becomes a key the server never sees; one workspace key is wrapped per device and derived into every other key; the relay verifies signatures and clocks without decrypting; a capability link keeps its key in the URL fragment; the server holds nothing but ciphertext"
-            />
-            <figcaption>The whole design in 36 seconds. Silent, looped, rendered from the repository.</figcaption>
-          </figure>
         </div>
       </section>
 
@@ -354,7 +330,6 @@ export function AcrylMicrovmtsPage() {
         </p>
         <div>
           <a className="button" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> acryldev/acrylmicrovmts <ArrowUpRight aria-hidden="true" /></a>
-          <a className="button secondary" href="#explainer" onClick={playExplainer}><Play aria-hidden="true" /> Watch the explainer</a>
         </div>
       </section>
     </>

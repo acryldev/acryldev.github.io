@@ -1264,3 +1264,6 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 #api .mv-code-grid .guide-code:first-child { grid-row: auto; }
 @media (max-width: 900px) { #api .mv-code-grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { #api .guide-code pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+.vault-film { margin: 8px 0 0; }
+.vault-film video { display: block; width: 100%; max-height: 80vh; border: 1px solid var(--border); border-radius: 6px; background: oklch(0.12 0.02 240); }
+.vault-film figcaption { margin-top: 12px; color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; }

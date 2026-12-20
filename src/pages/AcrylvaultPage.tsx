@@ -144,6 +144,27 @@ export function AcrylvaultPage() {
         </div>
       </section>
 
+      <section className="home-band page-width" id="explainer" aria-labelledby="explainer-title">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">How it works</p>
+            <h2 id="explainer-title">36 seconds, no sound:<br /><span className="spectrum-text">how your secrets stay yours.</span></h2>
+          </div>
+          <p>A password becomes a key that only your computer has. The vault holds scrambled data and checks that nothing was changed, without ever reading it.</p>
+        </div>
+        <figure className="vault-film">
+          <video
+            id="explainer-video"
+            controls
+            src="/acrylvault/how-it-works.mp4"
+            poster="/acrylvault/how-it-works.jpg"
+            autoPlay muted loop playsInline preload="metadata"
+            aria-label="How acrylvault keeps your secrets: a password becomes a key the server never sees; the vault verifies signatures and clocks without decrypting; a share link keeps its key in the URL fragment; the server holds nothing but ciphertext"
+          />
+          <figcaption>How acrylvault keeps your secrets. Silent, looped, with controls.</figcaption>
+        </figure>
+      </section>
+
       <section className="home-band page-width" id="inside" aria-labelledby="inside-title">
         <div className="section-intro">
           <div>
