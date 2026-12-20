@@ -1217,3 +1217,11 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
   .vault-hero figcaption, .vault-gallery figcaption { max-width: 350px; margin-inline: auto; }
   .vault-output { font-size: 9px; }
 }
+
+.vault-download { display: grid; gap: 14px; margin-top: 8px; }
+.vault-download ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.vault-download li { display: grid; gap: 6px; }
+.vault-download li .button { justify-content: flex-start; }
+.vault-download li span { color: var(--muted-foreground); font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.vault-download p { max-width: 70ch; margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
+.vault-download .button { width: max-content; max-width: 100%; }

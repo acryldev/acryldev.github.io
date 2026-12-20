@@ -1,16 +1,19 @@
+import type { MouseEvent } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
   FileCheck2,
   GitBranch,
+  Download,
   Github,
   KeyRound,
   Layers,
   Link2,
+  Play,
   ShieldCheck,
-  Terminal,
 } from 'lucide-react'
 import { CopyLine } from '../components/CopyLine'
+import { VaultDownload } from '../components/VaultDownload'
 
 const repo = 'https://github.com/acryldev/acrylmicrovmts'
 const docs = `${repo}/tree/main/docs`
@@ -23,11 +26,19 @@ const threat = `${repo}/blob/main/docs/operators/threat-model.md`
 const decisions = `${repo}/blob/main/docs/operators/decisions.md`
 const broker = `${repo}/blob/main/docs/operators/agent-broker.md`
 const vaultServer = `${repo}/blob/main/docs/operators/vault-server.md`
-const video = `${repo}/raw/main/docs/assets/video/how-it-works.mp4`
 const walkthrough = `${repo}/tree/main/examples`
 
-const tryCommand = 'npm run demo'
 const vaultCommand = 'npx acrylmicrovmts up'
+
+/** The explainer plays on this page, from its start: the button goes to the film instead of sending a file to download. */
+function playExplainer(event: MouseEvent<HTMLAnchorElement>) {
+  const film = document.getElementById('explainer-video') as HTMLVideoElement | null
+  if (!film) return
+  event.preventDefault()
+  film.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  film.currentTime = 0
+  void film.play().catch(() => undefined)
+}
 
 const ideas = [
   {
@@ -127,16 +138,18 @@ export function AcrylMicrovmtsPage() {
               tamper-evident audit log. About 5,600 lines of TypeScript, 189 tests, no framework.
             </p>
             <div className="hero-cta">
-              <a className="button" href="#vault"><ShieldCheck aria-hidden="true" /> ACRYL Vault: 3 steps</a>
+              <a className="button" href="#download"><Download aria-hidden="true" /> Download ACRYL Vault</a>
+              <a className="button secondary" href="#vault"><ShieldCheck aria-hidden="true" /> Terminal: 3 steps</a>
               <a className="button secondary" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
               <a className="button secondary" href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a>
-              <a className="button secondary" href={video} target="_blank" rel="noreferrer">Watch the 36s explainer</a>
+              <a className="button secondary" href="#explainer" onClick={playExplainer}>Watch the 36s explainer</a>
               <span className="status-tag building">prototype</span>
             </div>
-            <div className="mv-try"><CopyLine command={tryCommand} label="Copy the command that runs the whole protocol" /></div>
           </div>
-          <figure className="hero-film mvt-film">
+          <figure className="hero-film mvt-film" id="explainer">
             <video
+              id="explainer-video"
+              controls
               src="/acrylmicrovmts/how-it-works.mp4"
               poster="/acrylmicrovmts/how-it-works.jpg"
               autoPlay muted loop playsInline preload="metadata"
@@ -145,6 +158,20 @@ export function AcrylMicrovmtsPage() {
             <figcaption>The whole design in 36 seconds. Silent, looped, rendered from the repository.</figcaption>
           </figure>
         </div>
+      </section>
+
+      <section className="home-band page-width vault-section" id="download" aria-labelledby="download-title">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">ACRYL Vault app</p>
+            <h2 id="download-title">Download it,<br /><span className="spectrum-text">open it, choose a password.</span></h2>
+          </div>
+          <p>
+            One installer carries the vault, the agent broker and everything they need. Your items are encrypted on your own
+            computer; nothing is sent to us.
+          </p>
+        </div>
+        <VaultDownload />
       </section>
 
       <section className="home-band page-width vault-section" id="vault" aria-labelledby="vault-title">
@@ -398,7 +425,7 @@ export function AcrylMicrovmtsPage() {
         </p>
         <div>
           <a className="button" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> acryldev/acrylmicrovmts <ArrowUpRight aria-hidden="true" /></a>
-          <a className="button secondary" href={video} target="_blank" rel="noreferrer"><Terminal aria-hidden="true" /> Watch the explainer</a>
+          <a className="button secondary" href="#explainer" onClick={playExplainer}><Play aria-hidden="true" /> Watch the explainer</a>
         </div>
       </section>
     </>
