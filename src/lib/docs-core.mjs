@@ -151,10 +151,12 @@ export function titleOf(markdown, fallback, data = {}) {
 }
 
 const EXCLUDED = /(^|\/)(AGENTS|CLAUDE)\.md$/i
+/** Folders that hold pictures, videos and proofs, not pages: left out of the sidebar, the search and the agent documents. */
+const ASSET_FOLDER = /(^|\/)(assets|images|img|media|static|screenshots|videos?|public)\//i
 
 /** Whether a repository file is a page of the documentation: README.md and the markdown under docs/, but not the notes written for coding agents. */
 export function isDocPath(path) {
-  if (EXCLUDED.test(path)) return false
+  if (EXCLUDED.test(path) || ASSET_FOLDER.test(path)) return false
   return path === 'README.md' || (/^docs\/.+\.md$/i.test(path) && !/(^|\/)_/.test(path))
 }
 

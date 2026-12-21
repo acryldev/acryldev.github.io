@@ -1285,8 +1285,9 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 .pdocs-close, .pdocs-scrim { display: none; }
 .pdocs-tree { display: grid; gap: 2px; font-size: 14px; }
 .pdocs-leaf, .pdocs-group-title { display: block; padding-block: 6px; padding-right: 8px; color: var(--muted-foreground); line-height: 1.4; border-radius: 4px; }
-.pdocs-leaf:hover, .pdocs-group-title:hover { color: var(--foreground); background: var(--muted); }
-.pdocs-leaf[aria-current='page'], .pdocs-group-title[aria-current='page'] { color: var(--foreground); font-weight: 650; background: var(--muted); }
+@media (hover: hover) { .pdocs-leaf:hover, .pdocs-group-title:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; } }
+/* only the page being read is marked: a tinted row with a bar, which a hover (an underline) never is */
+.pdocs-leaf[aria-current='page'], .pdocs-group-title[aria-current='page'] { color: var(--foreground); font-weight: 650; background: var(--muted); box-shadow: inset 3px 0 0 var(--accent-foreground); }
 .pdocs-group-row { display: flex; align-items: flex-start; gap: 2px; }
 .pdocs-group-title { flex: 1; padding-left: 4px; background: none; border: 0; text-align: left; font: inherit; line-height: 1.4; cursor: pointer; font-weight: 600; color: var(--foreground); }
 .pdocs-toggle { display: inline-grid; place-items: center; width: 24px; height: 28px; border: 0; background: none; color: var(--muted-foreground); cursor: pointer; }
@@ -1343,7 +1344,7 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
   .pdocs-searchbtn span, .pdocs-searchbtn kbd, .pdocs-agent span, .pdocs-menu span { display: none; }
   .pdocs-searchbtn, .pdocs-agent, .pdocs-menu { padding: 0 10px; }
   .pdocs-title { margin-right: auto; }
-  .pdocs-nav { position: fixed; z-index: 70; inset: 0 auto 0 0; width: min(86vw, 340px); max-height: none; padding: 56px 12px 24px; background: var(--background); border-right: 1px solid var(--border); transform: translateX(-102%); transition: transform 160ms ease; }
+  .pdocs-nav { position: fixed; z-index: 70; top: 0; left: 0; bottom: auto; height: 100vh; height: 100dvh; width: min(86vw, 340px); max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 56px 12px 24px; background: var(--background); border-right: 1px solid var(--border); transform: translateX(-102%); transition: transform 160ms ease; }
   .pdocs-nav.open { transform: none; }
   .pdocs-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); cursor: pointer; }
   .pdocs-scrim { position: fixed; z-index: 60; inset: 0; display: block; background: rgb(0 0 0 / .45); }

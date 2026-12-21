@@ -16,6 +16,8 @@ const project = buildProject({
     file('docs/AGENTS.md', 'internal'),
     file('docs/llms.txt', 'not a page'),
     file('docs/assets/a.png', 'png'),
+    file('docs/assets/desktop/PROOFS.md', '# Proofs'),
+    file('docs/operators/media/notes.md', '# Notes'),
   ],
 })
 
