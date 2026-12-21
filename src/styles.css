@@ -1362,3 +1362,9 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
 :root[data-theme='dark'] .vault-themed .vault-dark { display: block; }
 .vault-bw img { display: block; width: 100%; max-width: 380px; height: auto; border: 1px solid var(--border); border-radius: 10px; }
 @media (max-width: 900px) { .vault-gallery-3 { grid-template-columns: 1fr; } }
+
+.vault-note { margin: 8px 0 0; color: var(--muted-foreground); max-width: 62ch; }
+.vault-trays { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; }
+.vault-trays figure { margin: 0; }
+.vault-trays img { display: block; max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 24px oklch(0.12 0.02 240 / .18); }
+.vault-trays figcaption { margin-top: 8px; color: var(--muted-foreground); font-size: 13px; }

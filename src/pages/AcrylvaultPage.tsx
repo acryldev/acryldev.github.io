@@ -301,8 +301,14 @@ export function AcrylvaultPage() {
           </figure>
           <figure>
             <ThemedShot name="desktop-linux" alt="The acrylvault app window on Linux" />
-            <figcaption><strong>Linux.</strong> The tray menu has Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates and Quit.</figcaption>
+            <figcaption><strong>Linux.</strong></figcaption>
           </figure>
+        </div>
+        <h3 className="vault-subhead">The menu in the menu bar and the tray</h3>
+        <p className="vault-note">Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates and Quit. The app lives here, so you do not need its window open.</p>
+        <div className="vault-trays">
+          <figure><img src="/acrylvault/media/desktop-macos-tray.png" alt="The acrylvault menu in the macOS menu bar" width="254" height="177" loading="lazy" /><figcaption><strong>macOS</strong> (menu bar)</figcaption></figure>
+          <figure><img src="/acrylvault/media/desktop-linux-tray.png" alt="The acrylvault menu in the Linux system tray" width="281" height="172" loading="lazy" /><figcaption><strong>Linux</strong> (tray)</figcaption></figure>
         </div>
         <h3 className="vault-subhead">In the Bitwarden browser extension</h3>
         <div className="vault-gallery vault-gallery-3 vault-bw">
