@@ -38,7 +38,7 @@ const inside = [
 
 
 function VaultShot({ name, alt, eager = false }: { readonly name: string; readonly alt: string; readonly eager?: boolean }) {
-  const base = `/acrylvault/vault/${name}`
+  const base = `/acrylvault/media/${name}`
   return (
     <span className="vault-shot">
       <img className="vault-desktop vault-light" src={`${base}-desktop-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
@@ -49,6 +49,26 @@ function VaultShot({ name, alt, eager = false }: { readonly name: string; readon
   )
 }
 
+
+/** One picture that is not drawn for phones (a window of the desktop app, a browser extension): the light one or the dark one, as the theme says. */
+function ThemedShot({ name, alt }: { readonly name: string; readonly alt: string }) {
+  return (
+    <span className="vault-shot vault-themed">
+      <img className="vault-light" src={`/acrylvault/media/${name}-light.png`} alt={alt} loading="lazy" />
+      <img className="vault-dark" src={`/acrylvault/media/${name}-dark.png`} alt="" aria-hidden="true" loading="lazy" />
+    </span>
+  )
+}
+
+/** A short film with its poster: it loads only when played (a poster first), with controls, no sound to wait for. */
+function Film({ name, caption, label }: { readonly name: string; readonly caption: string; readonly label: string }) {
+  return (
+    <figure className="vault-film vault-film-small">
+      <video controls playsInline preload="none" src={`/acrylvault/media/${name}.mp4`} poster={`/acrylvault/media/${name}.jpg`} aria-label={label} />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  )
+}
 
 function Code({ label, lines }: { readonly label: string; readonly lines: readonly string[] }) {
   return (
@@ -118,12 +138,14 @@ export function AcrylvaultPage() {
             <h3>1. Download the app</h3>
             <p>Click, open the file, choose a master password. That is all: no terminal, no Node, no settings.</p>
             <VaultDownload />
+            <Film name="install-film" caption="Install in 1, 2, 3: download, open and choose a password, add an item. 30 seconds, no sound, with captions." label="Install acrylvault in three steps: download the app, open it and choose a master password, add an item" />
           </article>
 
           <article className="way-card" id="agent">
             <h3>2. Let your AI agent do it</h3>
             <p>Copy this, paste it into Claude Code, DeepSeek or any agent that can run commands. It downloads and installs the app and opens it, so you can choose your password. It never asks for your password. Agent access is off until you turn on "Let AI agents use selected keys" in Settings.</p>
             <AgentPromptBox />
+            <Film name="agent-film" caption="Let your AI agent set it up: copy the prompt, paste it in your agent, choose your password. 30 seconds, no sound, with captions." label="Let your AI agent set up acrylvault: copy the prompt, paste it into the agent, it installs and opens the app, you choose the password" />
             <p className="agent-links">The guide the prompt points to: <a href="/acrylvault/install.md">install.md</a> · <a href="/acrylvault/llms.txt">llms.txt</a></p>
           </article>
 
@@ -151,18 +173,18 @@ export function AcrylvaultPage() {
             <p className="eyebrow">How it works</p>
             <h2 id="explainer-title">36 seconds, no sound:<br /><span className="spectrum-text">how your secrets stay yours.</span></h2>
           </div>
-          <p>A password becomes a key that only your computer has. The vault holds scrambled data and checks that nothing was changed, without ever reading it.</p>
+          <p>One master password locks everything on your computer. The vault keeps only a scrambled check of that password, and never a readable copy of your items.</p>
         </div>
         <figure className="vault-film">
           <video
             id="explainer-video"
             controls
-            src="/acrylvault/how-it-works.mp4"
-            poster="/acrylvault/how-it-works.jpg"
+            src="/acrylvault/media/how-it-works.mp4"
+            poster="/acrylvault/media/how-it-works.jpg"
             autoPlay muted loop playsInline preload="metadata"
-            aria-label="How acrylvault keeps your secrets: a password becomes a key the server never sees; the vault verifies signatures and clocks without decrypting; a share link keeps its key in the URL fragment; the server holds nothing but ciphertext"
+            aria-label="How acrylvault keeps your secrets: one master password, a scrambled check of it instead of the password, and no readable items stored; on a server install the Bitwarden apps work with it"
           />
-          <figcaption>How acrylvault keeps your secrets. Silent, looped, with controls.</figcaption>
+          <figcaption>How acrylvault keeps your secrets. 36 seconds, no sound, with controls.</figcaption>
         </figure>
       </section>
 
@@ -226,6 +248,63 @@ export function AcrylvaultPage() {
             <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
             <figcaption><strong>Already have an account?</strong> Set your master password; your items stay where they are.</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="home-band page-width" id="screens" aria-labelledby="screens-title">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">The app</p>
+            <h2 id="screens-title">Every screen,<br /><span className="spectrum-text">light and dark.</span></h2>
+          </div>
+          <p>Real captures with example items. The pictures follow your theme and your screen: on a phone you see the phone layout.</p>
+        </div>
+        <div className="vault-gallery">
+          <figure>
+            <VaultShot name="items" alt="Items: eight example items in folders, with search and copy buttons" />
+            <figcaption><strong>Items.</strong> Your logins, notes and keys, in folders, with search and copy buttons.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="item" alt="The edit dialog of an item, with its folder and the choice of whether an agent may use it" />
+            <figcaption><strong>One item.</strong> Choose its folder and whether an agent may use it.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="agents-off" alt="The Agents page with agent access off, the default" />
+            <figcaption><strong>Agents, off.</strong> AI agent access is off until you turn it on in Settings.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="agents" alt="The Agents page with one connected agent, a pending request and the available scopes" />
+            <figcaption><strong>Agents, on.</strong> One agent connected, a request waiting for your yes, and the keys it may use.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="activity" alt="The Activity page: three signed rows (a read, a refusal, an access request) and a verified banner" />
+            <figcaption><strong>Activity.</strong> Every use and every refusal, signed, so nobody can change the list quietly.</figcaption>
+          </figure>
+          <figure>
+            <VaultShot name="settings" alt="Settings with the switch for AI agents, microVM isolation, and backup and export" />
+            <figcaption><strong>Settings.</strong> The agents switch, isolation, and a backup you can export.</figcaption>
+          </figure>
+        </div>
+        <h3 className="vault-subhead">On your computer</h3>
+        <div className="vault-gallery vault-gallery-3">
+          <figure>
+            <ThemedShot name="desktop-macos" alt="The acrylvault app window on macOS" />
+            <figcaption><strong>macOS.</strong></figcaption>
+          </figure>
+          <figure>
+            <ThemedShot name="desktop-windows" alt="The acrylvault app window on Windows" />
+            <figcaption><strong>Windows.</strong></figcaption>
+          </figure>
+          <figure>
+            <ThemedShot name="desktop-linux" alt="The acrylvault app window on Linux" />
+            <figcaption><strong>Linux.</strong> The tray menu has Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates and Quit.</figcaption>
+          </figure>
+        </div>
+        <h3 className="vault-subhead">In the Bitwarden browser extension</h3>
+        <div className="vault-gallery vault-gallery-3 vault-bw">
+          <figure><img src="/acrylvault/media/bitwarden-1.png" alt="The Bitwarden extension asks for a self-hosted server address" loading="lazy" /><figcaption><strong>1.</strong> Choose self-hosted and paste the address from Settings.</figcaption></figure>
+          <figure><img src="/acrylvault/media/bitwarden-2.png" alt="The Bitwarden extension signing in to acrylvault" loading="lazy" /><figcaption><strong>2.</strong> Sign in with your email and master password.</figcaption></figure>
+          <figure><img src="/acrylvault/media/bitwarden-3.png" alt="The Bitwarden extension signed in, with the eight items synced" loading="lazy" /><figcaption><strong>3.</strong> Your items are there.</figcaption></figure>
         </div>
       </section>
 

@@ -1350,3 +1350,15 @@ main p code, main li code { padding: 1px 5px; border: 1px solid var(--border); b
   .pdocs-scrim { position: fixed; z-index: 60; inset: 0; display: block; background: rgb(0 0 0 / .45); }
   .pdocs-search-backdrop { padding-top: 6vh; }
 }
+
+.vault-film-small { margin: 16px 0 0; max-width: 720px; }
+.vault-film-small video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 8px; background: oklch(0.12 0.02 240); }
+.vault-film-small figcaption { margin-top: 8px; color: var(--muted-foreground); font-size: 13px; }
+.vault-subhead { margin: 40px 0 0; font-size: 18px; font-weight: 600; }
+.vault-gallery-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vault-themed .vault-light { display: block; }
+.vault-themed .vault-dark { display: none; }
+:root[data-theme='dark'] .vault-themed .vault-light { display: none; }
+:root[data-theme='dark'] .vault-themed .vault-dark { display: block; }
+.vault-bw img { display: block; width: 100%; max-width: 380px; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+@media (max-width: 900px) { .vault-gallery-3 { grid-template-columns: 1fr; } }

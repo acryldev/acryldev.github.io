@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/sync-stars.mjs --soft && node scripts/sync-acrylvault-docs.mjs && node scripts/sync-vault-release.mjs && node scripts/sync-project-docs.mjs && node scripts/build-main-docs.mjs && node scripts/build-llms.mjs && node scripts/check-blends-catalog.mjs && tsc -b && vite build",
+    "build": "node scripts/sync-stars.mjs --soft && node scripts/sync-acrylvault-media.mjs && node scripts/sync-acrylvault-docs.mjs && node scripts/sync-vault-release.mjs && node scripts/sync-project-docs.mjs && node scripts/build-main-docs.mjs && node scripts/build-llms.mjs && node scripts/check-blends-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
