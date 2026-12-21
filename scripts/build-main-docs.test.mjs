@@ -14,6 +14,7 @@ describe('the main documentation source', () => {
     const files = await fetchMainFiles(fetchImpl, '')
     expect(files.map((file) => file.rel).sort()).toEqual(['LICENSE', 'README.md', 'api/routing.md'])
     expect(seen.some((url) => url.includes('/acryldev/acryl/main/framework/docs/framework/api/routing.md'))).toBe(true)
+    expect(seen.filter((url) => url.includes('api.github.com'))).toHaveLength(1) // the one file-list request; the 60 per hour limit counts only API calls
   })
   it('stops the build when the list cannot be read or has no README', async () => {
     await expect(fetchMainFiles(async () => answer(false, {}, 403), '')).rejects.toThrow(/answered 403/)
