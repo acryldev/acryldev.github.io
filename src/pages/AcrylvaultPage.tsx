@@ -37,18 +37,22 @@ const inside = [
 ] as const
 
 
-function VaultShot({ name, alt, eager = false }: { readonly name: string; readonly alt: string; readonly eager?: boolean }) {
+/**
+ * The app's screens as they follow the theme and the screen: desktop and phone, light and dark. A phone capture that ends well above its bottom edge (a sign-in
+ * form has empty page under the button) is shown cropped to its content: `phoneCrop` is the height, in the capture's own 390 px width, where its content ends.
+ */
+function VaultShot({ name, alt, eager = false, phoneCrop }: { readonly name: string; readonly alt: string; readonly eager?: boolean; readonly phoneCrop?: number }) {
   const base = `/acrylvault/media/${name}`
+  const phone = phoneCrop === undefined ? undefined : { aspectRatio: `390 / ${phoneCrop}`, objectFit: 'cover' as const, objectPosition: 'top' }
   return (
     <span className="vault-shot">
       <img className="vault-desktop vault-light" src={`${base}-desktop-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
       <img className="vault-desktop vault-dark" src={`${base}-desktop-dark.png`} alt="" aria-hidden="true" loading="lazy" />
-      <img className="vault-phone vault-light" src={`${base}-phone-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} />
-      <img className="vault-phone vault-dark" src={`${base}-phone-dark.png`} alt="" aria-hidden="true" loading="lazy" />
+      <img className="vault-phone vault-light" src={`${base}-phone-light.png`} alt={alt} loading={eager ? 'eager' : 'lazy'} style={phone} />
+      <img className="vault-phone vault-dark" src={`${base}-phone-dark.png`} alt="" aria-hidden="true" loading="lazy" style={phone} />
     </span>
   )
 }
-
 
 /** One picture that is not drawn for phones (a window of the desktop app, a browser extension): the light one or the dark one, as the theme says. */
 function ThemedShot({ name, alt }: { readonly name: string; readonly alt: string }) {
@@ -241,11 +245,11 @@ export function AcrylvaultPage() {
         </ol>
         <div className="vault-gallery">
           <figure>
-            <VaultShot name="create" alt="Create your vault: your email address and a master password" />
+            <VaultShot name="create" phoneCrop={640} alt="Create your vault: your email address and a master password" />
             <figcaption><strong>First screen:</strong> create your vault.</figcaption>
           </figure>
           <figure>
-            <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
+            <VaultShot name="claim" phoneCrop={690} alt="Set your master password for an existing account with the one-time setup code" />
             <figcaption><strong>Already have an account?</strong> Set your master password; your items stay where they are.</figcaption>
           </figure>
         </div>
@@ -352,11 +356,11 @@ export function AcrylvaultPage() {
 
         <div className="vault-gallery">
           <figure>
-            <VaultShot name="create" alt="Create your vault: one-time setup code, email address and master password" />
+            <VaultShot name="create-server" phoneCrop={740} alt="Create your vault: one-time setup code, email address and master password" />
             <figcaption><strong>New vault:</strong> enter the setup code, your email and a master password.</figcaption>
           </figure>
           <figure>
-            <VaultShot name="claim" alt="Set your master password for an existing account with the one-time setup code" />
+            <VaultShot name="claim" phoneCrop={690} alt="Set your master password for an existing account with the one-time setup code" />
             <figcaption><strong>Existing account:</strong> enter the same one-time code and a new master password. Your items stay where they are.</figcaption>
           </figure>
         </div>
