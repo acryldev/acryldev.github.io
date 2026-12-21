@@ -6,20 +6,22 @@ import { llmsText } from './build-llms.mjs'
 const config = JSON.parse(readFileSync(resolve(process.cwd(), 'vercel.json'), 'utf8'))
 const at = (source) => config.rewrites.findIndex((rule) => rule.source === source)
 
+const shell = config.rewrites.at(-1)
+const shellPattern = new RegExp(`^${shell.source.replace(/\/\(/, '/(')}$`)
+const answersWithShell = (path) => shellPattern.test(path)
+
 describe('the routes of the plain-markdown documentation', () => {
-  it('send /docs/agent and each project\'s agent address to its markdown file, before anything that could answer with the page shell', () => {
-    const agent = config.rewrites.filter((rule) => /docs\/agent/.test(rule.source))
+  it('send /docs/agent and each project\'s agent address to its markdown file, before the page shell', () => {
+    const agent = config.rewrites.filter((rule) => /docs\/agent/.test(rule.source) && !rule.source.includes('(?!'))
     expect(agent.map((rule) => rule.destination)).toEqual(['/docs/agent.md', '/:project/docs/agent.md', '/docs/agent/:page*.md', '/:project/docs/agent/:page*.md'])
-    const catchAll = at('/(.*)')
-    expect(catchAll).toBe(config.rewrites.length - 1)
-    for (const rule of agent) expect(config.rewrites.indexOf(rule)).toBeLessThan(catchAll)
+    for (const rule of agent) expect(config.rewrites.indexOf(rule)).toBeLessThan(config.rewrites.length - 1)
+    expect(shell.destination).toBe('/index.html')
   })
-  it('turn a request for a text file that does not exist into a 404 instead of the HTML shell', () => {
-    const missing = config.rewrites.find((rule) => /\(md\|txt/.test(rule.source))
-    expect(missing).toBeTruthy()
-    expect(config.rewrites.indexOf(missing)).toBeLessThan(at('/(.*)'))
-    expect(config.rewrites.indexOf(missing)).toBeGreaterThan(config.rewrites.findIndex((rule) => /docs\/agent/.test(rule.source)))
-    expect(missing.destination).toBe('/__not_found__.txt')
+  it('never answer a text file or an agent address that does not exist with the HTML page shell: the shell rule does not match them, so the host says 404', () => {
+    for (const path of ['/nothing-here.md', '/a/b/c.txt', '/data.json', '/sitemap.xml', '/docs/agent/missing', '/acrylvault/docs/agent/missing-page', '/docs/agent', '/acrylmicrovm/docs/agent/x/y']) expect(answersWithShell(path), path).toBe(false)
+  })
+  it('still answer the pages of the site with the shell', () => {
+    for (const path of ['/', '/acrylvault', '/acrylvault/docs/operators/user-guide', '/docs/agents/index', '/ecosystem/plugins/x', '/blends/c/healthcare', '/docs/api/routing']) expect(answersWithShell(path), path).toBe(true)
   })
   it('serve the agent documents as markdown and llms.txt as text', () => {
     const types = Object.fromEntries(config.headers.map((header) => [header.source, header.headers.find((h) => h.key === 'Content-Type')?.value]))

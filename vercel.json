@@ -130,11 +130,7 @@
       "destination": "/:project/docs/agent/:page*.md"
     },
     {
-      "source": "/:path*.(md|txt|json|xml|csv|yaml|yml|toml|rss|atom|map)",
-      "destination": "/__not_found__.txt"
-    },
-    {
-      "source": "/(.*)",
+      "source": "/((?!(?:.*\\.(?:md|txt|json|xml|csv|ya?ml|toml|rss|atom|map)$)|(?:[^/]+/)?docs/agent(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]
