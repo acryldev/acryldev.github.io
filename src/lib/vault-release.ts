@@ -6,6 +6,7 @@
 export const RELEASE_REPOSITORIES = ['acryldev/acrylvault', 'acryldev/acrylmicrovmts'] as const
 export const VAULT_RELEASES_PAGE = `https://github.com/${RELEASE_REPOSITORIES[0]}/releases`
 export const RELEASE_FILE = '/acrylvault/release.json'
+export const NPM_PACKAGE = 'acrylvault'
 export const AGENT_PROMPT_URL = 'https://raw.githubusercontent.com/acryldev/acrylvault/main/docs/agent-setup-prompt.md'
 
 export type Os = 'mac' | 'win' | 'linux'
@@ -62,25 +63,28 @@ export type ReleaseAnswer =
   /** The answer could not be had (offline, or GitHub's limit for one network address was reached): not the same as there being none. */
   | { readonly state: 'unavailable' }
 
-interface Body { readonly tag_name?: string; readonly tag?: string; readonly assets?: readonly Asset[] }
+interface Body { readonly tag_name?: string; readonly tag?: string; readonly assets?: readonly Asset[]; readonly npm?: unknown }
 const releaseOf = (body: Body | null): Release | null => (installersOf(body).length > 0 ? { tag: body?.tag_name ?? body?.tag ?? '', assets: body?.assets ?? [] } : null)
 
+/** The site's own copy of the answer (release.json, written by the build): only the fallback, because it is as old as the last build. */
+async function siteCopy(fetchImpl: typeof fetch): Promise<Body | null> {
+  try {
+    const response = await fetchImpl(RELEASE_FILE, { headers: { Accept: 'application/json' } })
+    return response.ok && (response.headers.get('content-type') ?? '').includes('json') ? ((await response.json()) as Body) : null
+  } catch {
+    return null
+  }
+}
+
 /**
- * The latest release with installers. The site's own copy of the answer (release.json, written by every build and every 15 minutes) comes first: it
- * costs GitHub nothing and cannot be refused. Only when it holds no installers does the page ask GitHub's API itself, which allows 60 questions an
- * hour for one network address, so a shared office or a busy computer can be refused: that is `unavailable`, never reported as "none".
+ * The latest release with installers, asked of GitHub when the page opens, so a release published a minute ago is on the page with no rebuild.
+ * GitHub's API allows 60 questions an hour for one network address, so a shared office or a busy computer can be refused: then the site's own copy
+ * (written by the build) answers, possibly a few hours old, and only when that holds no installers either is it `unavailable`, never reported as "none".
  */
 export async function resolveRelease(
   fetchImpl: typeof fetch = fetch,
   repositories: readonly string[] = RELEASE_REPOSITORIES,
 ): Promise<ReleaseAnswer> {
-  try {
-    const response = await fetchImpl(RELEASE_FILE, { headers: { Accept: 'application/json' } })
-    const own = response.ok && (response.headers.get('content-type') ?? '').includes('json') ? releaseOf((await response.json()) as Body) : null
-    if (own) return { state: 'ready', release: own }
-  } catch {
-    // the site's copy is only the first place to look
-  }
   let refused = false
   for (const repository of repositories) {
     try {
@@ -93,7 +97,9 @@ export async function resolveRelease(
       refused = true
     }
   }
-  return { state: refused ? 'unavailable' : 'none' }
+  if (!refused) return { state: 'none' }
+  const own = releaseOf(await siteCopy(fetchImpl))
+  return own ? { state: 'ready', release: own } : { state: 'unavailable' }
 }
 
 let pending: Promise<ReleaseAnswer> | undefined
@@ -118,13 +124,23 @@ export function fetchAgentPrompt(): Promise<string | null> {
 let pendingNpm: Promise<boolean> | undefined
 
 /**
- * Whether the package is on npm, as the build found out (the `npm` flag of release.json): the one-line command and the npm link are shown only
- * then, never a command that would answer "not found". Unknown (no file) counts as not published.
+ * Whether the package is on npm, asked of the npm registry when the page opens (it allows any website to ask), so publishing needs no rebuild. The one-line
+ * command and the npm link show only on a clear yes, never a command that would answer "not found". When npm cannot be reached, the build's own answer
+ * (the `npm` flag of release.json) is used; with neither, it counts as not published.
  */
 export function fetchNpmPublished(fetchImpl: typeof fetch = fetch): Promise<boolean> {
-  pendingNpm ??= fetchImpl(RELEASE_FILE, { headers: { Accept: 'application/json' } })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((body: { npm?: unknown } | null) => body?.npm === true)
-    .catch(() => false)
+  const ask = async (): Promise<boolean> => {
+    try {
+      const response = await fetchImpl(`https://registry.npmjs.org/${NPM_PACKAGE}/latest`, { headers: { Accept: 'application/json' } })
+      if (response.status === 404) return false
+      if (response.ok) return true
+    } catch {
+      // fall through to the build's answer
+    }
+    return (await siteCopy(fetchImpl))?.npm === true
+  }
+  // asked once per page; a test passing its own fetch is never served the page's answer
+  if (fetchImpl !== fetch) return ask()
+  pendingNpm ??= ask()
   return pendingNpm
 }
