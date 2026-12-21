@@ -53,7 +53,7 @@ export function DocsSearch({ project, onClose }: { readonly project: DocProject;
           {hits.map((hit, index) => (
             <li key={`${hit.key}#${hit.id}`} role="option" aria-selected={index === active} className={index === active ? 'active' : ''} onMouseMove={() => setActive(index)} onClick={() => go(index)}>
               <strong>{hit.heading}</strong>
-              <span className="pdocs-result-page">{hit.id === '' ? 'Page' : hit.pageTitle}</span>
+              <span className="pdocs-result-page">{hit.id === '' ? `Page · ${hit.key === '' ? 'overview' : hit.key}` : `${hit.pageTitle} · ${hit.key === '' ? 'overview' : hit.key}`}</span>
               <span className="pdocs-result-snippet">{hit.snippet}</span>
             </li>
           ))}
