@@ -1,4 +1,5 @@
 import { ArrowUpRight, BookOpen, Box, Cpu, Github, GitBranch, Globe, KeyRound, Laptop, Layers, Package, ShieldCheck, Terminal } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { CopyLine } from '../components/CopyLine'
 import { statusLabel, type Status } from '../lib/guides'
 import { MicrovmHeroLogo, MicrovmIllustrations } from '../components/MicrovmIllustrations'
@@ -39,7 +40,7 @@ const installs = [
 
 const packages = [
   { name: 'Installation guide', href: installDocs },
-  { name: 'Documentation', href: docs },
+  { name: 'Documentation', href: '/acrylmicrovm/docs' },
   { name: 'npm: acrylmicrovm', href: 'https://www.npmjs.com/package/acrylmicrovm' },
   { name: 'crates.io: acrylmicrovm', href: 'https://crates.io/crates/acrylmicrovm' },
   { name: 'crates.io: acrylmicrovm-cli', href: 'https://crates.io/crates/acrylmicrovm-cli' },
@@ -96,7 +97,7 @@ export function AcrylMicrovmPage() {
           <p className="hero-lede">ACRYL microVMs starts small virtual machines from ordinary container images. Code an agent writes runs inside one, on its own kernel, and the machine keeps its disk until you throw it away. Link it into your app as a library, or run it as a command or a service.</p>
           <div className="hero-cta">
             <a className="button" href="#install">Get started</a>
-            <a className="button secondary" href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a>
+            <Link className="button secondary" to="/acrylmicrovm/docs"><BookOpen aria-hidden="true" /> Docs</Link>
             <a className="button secondary" href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
             <span className="status-tag building">work in progress</span>
           </div>

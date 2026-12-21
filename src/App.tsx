@@ -19,6 +19,7 @@ import { EcosystemPage } from './pages/EcosystemPage'
 import { AcrylMicrovmPage } from './pages/AcrylMicrovmPage'
 import { AcrylMicrovmtsPage } from './pages/AcrylMicrovmtsPage'
 import { AcrylvaultPage } from './pages/AcrylvaultPage'
+import { ProjectDocs } from './components/docs/ProjectDocs'
 import { AcrylaxiPage } from './pages/AcrylaxiPage'
 import { GuidePage } from './pages/GuidePage'
 import { build, concepts, reference, start, vision } from './lib/guides'
@@ -38,6 +39,9 @@ export function App() {
         <Route path="acrylmicrovm" element={<AcrylMicrovmPage />} />
         <Route path="acrylmicrovmts" element={<AcrylMicrovmtsPage />} />
         <Route path="acrylvault" element={<AcrylvaultPage />} />
+        <Route path="acrylvault/docs/*" element={<ProjectDocs dataUrl="/acrylvault/docs/data.json" projectUrl="/acrylvault" />} />
+        <Route path="acrylmicrovm/docs/*" element={<ProjectDocs dataUrl="/acrylmicrovm/docs/data.json" projectUrl="/acrylmicrovm" />} />
+        <Route path="acrylmicrovmts/docs/*" element={<ProjectDocs dataUrl="/acrylmicrovmts/docs/data.json" projectUrl="/acrylmicrovmts" />} />
         <Route path="blends" element={<BlendsPage />} />
         <Route path="ecosystem/plugins" element={<PackagesPage />} />
         <Route path="ecosystem/plugins/:owner/*" element={<PackagePage />} />

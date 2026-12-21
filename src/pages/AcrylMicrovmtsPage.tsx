@@ -10,6 +10,7 @@ import {
   Package,
   ShieldCheck,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { CopyLine } from '../components/CopyLine'
 
 const repo = 'https://github.com/acryldev/acrylmicrovmts'
@@ -125,7 +126,7 @@ export function AcrylMicrovmtsPage() {
             <ul className="hero-links">
               <li><a href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a></li>
               <li><a href={npmPackage} target="_blank" rel="noreferrer"><Package aria-hidden="true" /> npm</a></li>
-              <li><a href={docs} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a></li>
+              <li><Link to="/acrylmicrovmts/docs"><BookOpen aria-hidden="true" /> Docs</Link></li>
             </ul>
             <p className="hero-sister">Looking for the secrets vault? See <a href="/acrylvault">acrylvault</a>.</p>
           </div>

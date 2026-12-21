@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Tag,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { AgentPromptBox, AgentPromptButton } from '../components/AgentPrompt'
 import { CopyLine } from '../components/CopyLine'
 import { VaultDownload, VaultHeroDownload, VaultHeroNote } from '../components/VaultDownload'
@@ -92,7 +93,7 @@ export function AcrylvaultPage() {
             <ul className="hero-links">
               <li><a href={repo} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a></li>
               <li>{npm ? <a href={npmPackage} target="_blank" rel="noreferrer"><Package aria-hidden="true" /> npm</a> : <span className="hero-soon"><Package aria-hidden="true" /> npm: coming soon</span>}</li>
-              <li><a href={vaultGuide} target="_blank" rel="noreferrer"><BookOpen aria-hidden="true" /> Docs</a></li>
+              <li><Link to="/acrylvault/docs"><BookOpen aria-hidden="true" /> Docs</Link></li>
               <li><a href={latestRelease} target="_blank" rel="noreferrer"><Tag aria-hidden="true" /> Latest release</a></li>
             </ul>
           </div>
