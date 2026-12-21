@@ -2,8 +2,9 @@
 
 All 74 pages of the ACRYL microVMs documentation as one plain markdown document, in reading order.
 Read online: https://acryl.dev/acrylmicrovm/docs
+This document: https://acryl.dev/acrylmicrovm/docs/agent
 Source: https://github.com/acryldev/acrylmicrovm
-One page at a time: https://acryl.dev/acrylmicrovm/docs/agent/<page>.md
+One page at a time: https://acryl.dev/acrylmicrovm/docs/agent/<page>  (the same address with .md also works)
 
 ## Pages
 

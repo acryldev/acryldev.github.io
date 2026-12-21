@@ -23,8 +23,13 @@ describe('the routes of the plain-markdown documentation', () => {
   })
   it('serve the agent documents as markdown and llms.txt as text', () => {
     const types = Object.fromEntries(config.headers.map((header) => [header.source, header.headers.find((h) => h.key === 'Content-Type')?.value]))
-    expect(types['/(.*)docs/agent(.*)']).toBe('text/markdown; charset=utf-8')
+    const agent = config.headers.filter((header) => /docs\/agent/.test(header.source))
+    expect(agent).toHaveLength(4)
+    for (const header of agent) expect(types[header.source]).toBe('text/markdown; charset=utf-8')
     expect(types['/llms.txt']).toBe('text/plain; charset=utf-8')
+  })
+  it('never apply the markdown type to a page whose address only starts like the agent one (/docs/agents/...)', () => {
+    for (const header of config.headers.filter((h) => /docs\/agent/.test(h.source))) expect(header.source).not.toMatch(/\(\.\*\)docs|agent\(\.\*\)$/)
   })
 })
 

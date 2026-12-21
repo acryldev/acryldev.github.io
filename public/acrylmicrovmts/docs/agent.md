@@ -2,8 +2,9 @@
 
 All 11 pages of the acrylmicrovmts documentation as one plain markdown document, in reading order.
 Read online: https://acryl.dev/acrylmicrovmts/docs
+This document: https://acryl.dev/acrylmicrovmts/docs/agent
 Source: https://github.com/acryldev/acrylmicrovmts
-One page at a time: https://acryl.dev/acrylmicrovmts/docs/agent/<page>.md
+One page at a time: https://acryl.dev/acrylmicrovmts/docs/agent/<page>  (the same address with .md also works)
 
 ## Pages
 
