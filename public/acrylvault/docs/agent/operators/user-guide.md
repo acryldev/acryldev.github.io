@@ -174,6 +174,6 @@ All images are real screenshots from the sample-data walkthrough: desktop 1440 w
 
 ### Desktop apps, Bitwarden extension and films
 
-- Desktop app: [macOS light](../assets/site/desktop-macos-light.png) · [macOS dark](../assets/site/desktop-macos-dark.png) · [Windows light](../assets/site/desktop-windows-light.png) · [Windows dark](../assets/site/desktop-windows-dark.png) · [Linux light](../assets/site/desktop-linux-light.png) · [Linux dark](../assets/site/desktop-linux-dark.png) · [Linux tray menu](../assets/site/desktop-linux-tray.png)
+- Desktop app: [macOS light](../assets/site/desktop-macos-light.png) · [macOS dark](../assets/site/desktop-macos-dark.png) · [Windows light](../assets/site/desktop-windows-light.png) · [Windows dark](../assets/site/desktop-windows-dark.png) · [Linux light](../assets/site/desktop-linux-light.png) · [Linux dark](../assets/site/desktop-linux-dark.png) · [macOS tray menu](../assets/site/desktop-macos-tray.png) · [Linux tray menu](../assets/site/desktop-linux-tray.png)
 - Bitwarden browser extension: [self-hosted server URL](../assets/site/bitwarden-1.png) · [sign in](../assets/site/bitwarden-2.png) · [synced items](../assets/site/bitwarden-3.png) · [settings](../assets/site/bitwarden-4.png)
 - Films: [How it works (36 s)](../assets/site/how-it-works.mp4) · [Install in 1, 2, 3 (30 s)](../assets/site/install-film.mp4) · [Let your AI agent set it up (30 s)](../assets/site/agent-film.mp4)

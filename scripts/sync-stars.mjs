@@ -3,6 +3,7 @@
 // The file is never committed: a build that cannot get the number FAILS (the previous deploy stays up) instead of shipping an old one. A page without the
 // file hides the number (src/components/Shell.tsx), which is better than a wrong one.
 import { existsSync, writeFileSync } from 'node:fs'
+import { lastGood } from './last-good.mjs'
 
 const repository = 'acryldev/acryl'
 const headers = { Accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) }
@@ -25,13 +26,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   } else {
     try {
       const response = await fetch(`https://api.github.com/repos/${repository}`, { headers, signal: AbortSignal.timeout(30_000) })
-      if (!response.ok) throw new Error(`sync-stars: GitHub answered ${response.status} for ${repository}; no star count, so no deploy`)
+      if (!response.ok) throw new Error(`sync-stars: GitHub answered ${response.status} for ${repository}`)
       const stars = starsOf(await response.json())
       writeFileSync(target, `${JSON.stringify({ repository, stars })}\n`)
       console.log(`sync-stars: ${repository} has ${stars} stars`)
     } catch (cause) {
-      if (!soft) throw cause
-      console.warn(`${cause instanceof Error ? cause.message : String(cause)}; the header will hide the count`)
+      // GitHub cannot say (its limit is shared by the build machines of a host): the count the live site shows now is the last good one
+      const previous = await lastGood('/stars.json', (value) => value?.repository === repository && Number.isInteger(value?.stars) && value.stars >= 0)
+      if (previous) {
+        writeFileSync(target, `${JSON.stringify({ repository, stars: previous.stars })}\n`)
+        console.warn(`${cause instanceof Error ? cause.message : String(cause)}; kept the live count, ${previous.stars} stars`)
+      } else if (soft) {
+        console.warn(`${cause instanceof Error ? cause.message : String(cause)}; the header will hide the count`)
+      } else {
+        throw cause
+      }
     }
   }
 }

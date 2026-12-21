@@ -1,24 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { fetchMainFiles, mainProject } from './build-main-docs.mjs'
-
-const answer = (ok, body, status = ok ? 200 : 500) => ({ ok, status, json: async () => body, text: async () => body })
+import { tarball, tarballFetch } from './tar-fixture.mjs'
 
 describe('the main documentation source', () => {
-  it('is the repository, read through its file list and raw files', async () => {
+  it('is the repository tarball, makes no api.github.com call and keeps only framework/docs/framework', async () => {
     const seen = []
-    const fetchImpl = async (url) => {
-      seen.push(String(url))
-      if (String(url).includes('api.github.com')) return answer(true, { truncated: false, tree: [{ type: 'blob', path: 'README.md' }, { type: 'blob', path: 'api/routing.md' }, { type: 'blob', path: 'LICENSE' }, { type: 'blob', path: 'x.png' }, { type: 'tree', path: 'api' }] })
-      return answer(true, `# ${String(url).split('/').pop()}\n`)
-    }
-    const files = await fetchMainFiles(fetchImpl, '')
+    const bytes = tarball({ 'framework/docs/framework/README.md': '# Acryl\n', 'framework/docs/framework/api/routing.md': '# Routing\n', 'framework/docs/framework/LICENSE': 'MIT', 'framework/docs/framework/x.png': 'x', 'framework/other/README.md': '# no\n', 'README.md': '# root\n' })
+    const files = await fetchMainFiles(tarballFetch(bytes, seen))
     expect(files.map((file) => file.rel).sort()).toEqual(['LICENSE', 'README.md', 'api/routing.md'])
-    expect(seen.some((url) => url.includes('/acryldev/acryl/main/framework/docs/framework/api/routing.md'))).toBe(true)
-    expect(seen.filter((url) => url.includes('api.github.com'))).toHaveLength(1) // the one file-list request; the 60 per hour limit counts only API calls
+    expect(seen).toEqual(['https://codeload.github.com/acryldev/acryl/tar.gz/refs/heads/main'])
   })
-  it('stops the build when the list cannot be read or has no README', async () => {
-    await expect(fetchMainFiles(async () => answer(false, {}, 403), '')).rejects.toThrow(/answered 403/)
-    await expect(fetchMainFiles(async () => answer(true, { tree: [{ type: 'blob', path: 'x.md' }] }), '')).rejects.toThrow(/no README/)
+  it('stops the build when the tarball cannot be read or has no README', async () => {
+    await expect(fetchMainFiles(async () => ({ ok: false, status: 403 }))).rejects.toThrow(/answered 403/)
+    await expect(fetchMainFiles(tarballFetch(tarball({ 'framework/docs/framework/x.md': '# x\n' })))).rejects.toThrow(/no README/)
   })
   it('keeps every page, with its path in the repository, and the license as a page', () => {
     const project = mainProject([{ rel: 'README.md', content: '# Acryl\n' }, { rel: 'api/routing.md', content: '# Routing\n' }, { rel: 'LICENSE', content: 'MIT' }])

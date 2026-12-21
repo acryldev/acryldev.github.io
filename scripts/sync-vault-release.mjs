@@ -6,6 +6,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lastGood } from './last-good.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const REPOSITORIES = ['acryldev/acrylvault', 'acryldev/acrylmicrovmts']
@@ -42,15 +43,27 @@ export async function npmPublished(fetchImpl = fetch, name = NPM_PACKAGE) {
   return true
 }
 
+/** A release document the page can use: installers as a list (maybe empty) and a yes or no for npm. */
+export const isReleaseDocument = (value) => Array.isArray(value?.assets) && typeof value?.npm === 'boolean'
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const target = join(root, 'public/acrylvault/release.json')
+  const write = async (value) => {
+    await mkdir(dirname(target), { recursive: true })
+    await writeFile(target, `${JSON.stringify(value)}\n`)
+  }
   try {
     const [document, npm] = await Promise.all([latest(), npmPublished()])
-    await mkdir(dirname(target), { recursive: true })
-    await writeFile(target, `${JSON.stringify({ ...(document ?? { repository: null, tag: '', assets: [] }), npm })}\n`)
+    await write({ ...(document ?? { repository: null, tag: '', assets: [] }), npm })
     console.log(document ? `vault release: ${document.repository} ${document.tag} (${document.assets.length} installers), npm ${npm ? 'published' : 'not published'}` : `vault release: no installers published yet, npm ${npm ? 'published' : 'not published'}`)
   } catch (cause) {
-    // not fatal: the page asks GitHub itself when this file is missing
-    console.warn(`vault release: ${cause instanceof Error ? cause.message : String(cause)}; the page will ask GitHub itself`)
+    // GitHub cannot say (its limit is shared by the build machines of a host): the release the live site shows now is the last good one; with none, the page asks for itself
+    const previous = await lastGood('/acrylvault/release.json', isReleaseDocument)
+    if (previous) {
+      await write(previous)
+      console.warn(`vault release: ${cause instanceof Error ? cause.message : String(cause)}; kept the live release ${previous.tag || '(none)'}`)
+    } else {
+      console.warn(`vault release: ${cause instanceof Error ? cause.message : String(cause)}; the page will ask GitHub itself`)
+    }
   }
 }

@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { fetchFiles } from './sync-project-docs.mjs'
+import { tarball, tarballFetch } from './tar-fixture.mjs'
 
 describe('the project docs source', () => {
-  it('asks GitHub\'s API once per repository (the file list) and reads every file from raw.githubusercontent.com', async () => {
+  it('reads one tarball per repository and makes NO api.github.com call', async () => {
     const seen = []
-    const fetchImpl = async (url) => {
-      seen.push(String(url))
-      if (String(url).includes('api.github.com')) return { ok: true, status: 200, json: async () => ({ truncated: false, tree: [{ type: 'blob', path: 'README.md' }, { type: 'blob', path: 'docs/a.md' }, { type: 'blob', path: 'docs/b.md' }] }) }
-      return { ok: true, status: 200, text: async () => '# x\n' }
-    }
-    await fetchFiles('acryldev/demo', 'main', fetchImpl, 'token')
-    expect(seen.filter((url) => url.includes('api.github.com'))).toEqual(['https://api.github.com/repos/acryldev/demo/git/trees/main?recursive=1'])
-    expect(seen.filter((url) => url.includes('raw.githubusercontent.com')).length).toBeGreaterThan(1)
+    const files = await fetchFiles('acryldev/demo', 'main', tarballFetch(tarball({ 'README.md': '# r\n', 'docs/a.md': '# a\n', 'docs/_sidebar.json': '[]', 'src/x.ts': 'no' }), seen))
+    expect(files.map((file) => file.path).sort()).toEqual(['README.md', 'docs/_sidebar.json', 'docs/a.md'])
+    expect(seen).toEqual(['https://codeload.github.com/acryldev/demo/tar.gz/refs/heads/main'])
+    expect(seen.some((url) => url.includes('api.github.com'))).toBe(false)
+  })
+  it('stops when there is no README to start from', async () => {
+    await expect(fetchFiles('acryldev/demo', 'main', tarballFetch(tarball({ 'docs/a.md': '# a\n' })))).rejects.toThrow(/no README/)
   })
 })

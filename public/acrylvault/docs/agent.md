@@ -152,7 +152,7 @@ The default install is reachable only from this machine at `127.0.0.1`. Use the 
 
 The same vault also ships as a desktop app for macOS, Windows and Linux. Download the installer from [README](../README.md), open it, and choose your master password: the first run goes straight to **Create your vault** with no setup code. The app runs the vault and broker on `127.0.0.1`, lives in the menu bar or tray, and offers **Let AI agents use selected keys** off by default in Settings.
 
-Window captures: [macOS light](assets/site/desktop-macos-light.png) · [macOS dark](assets/site/desktop-macos-dark.png) · [Windows light](assets/site/desktop-windows-light.png) · [Windows dark](assets/site/desktop-windows-dark.png) · [Linux light](assets/site/desktop-linux-light.png) · [Linux dark](assets/site/desktop-linux-dark.png) · [Linux tray menu](assets/site/desktop-linux-tray.png).
+Window captures: [macOS light](assets/site/desktop-macos-light.png) · [macOS dark](assets/site/desktop-macos-dark.png) · [Windows light](assets/site/desktop-windows-light.png) · [Windows dark](assets/site/desktop-windows-dark.png) · [Linux light](assets/site/desktop-linux-light.png) · [Linux dark](assets/site/desktop-linux-dark.png) · [macOS tray menu](assets/site/desktop-macos-tray.png) · [Linux tray menu](assets/site/desktop-linux-tray.png).
 
 ## Use with Bitwarden apps
 
@@ -544,7 +544,7 @@ The first run goes straight to **Create your vault**, with no setup code. Choose
 - **Add items** in the web client (Items > Add item). With a server install, any Bitwarden app, including a phone on your tailnet, opens the same vault; a desktop install accepts Bitwarden apps on this computer. The vault server stores only encrypted data.
 - **Use with Bitwarden:** Settings shows the local server URL with a Copy button and the three illustrated steps for Bitwarden apps and the Bitwarden CLI. On a server install, phones and other computers use the server's Tailscale or HTTPS address; a desktop install's certificate covers only `127.0.0.1` and `localhost`, so Bitwarden apps on this computer are the ones that can connect to it. The local CA is offered to this computer's trust store so Bitwarden accepts the HTTPS URL.
 - **AI agents are optional and off by default.** With the switch off, no broker port is open and acrylvault is a plain password and key vault. Turn on **Let AI agents use selected keys** in Settings to open the local broker on `127.0.0.1`; then connect an agent (the Agents page or the prompt above) and give it scoped tokens. The broker injects allowed credentials, never returns them, and signs every call and refusal into Activity.
-- **Tray / menu bar:** Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates..., Quit. Closing the window hides to the tray; Quit stops the local services.
+- **Tray / menu bar:** Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates..., Quit. Closing the window hides to the tray; Quit stops the local services. See the [macOS tray menu](docs/assets/site/desktop-macos-tray.png) and [Linux tray menu](docs/assets/site/desktop-linux-tray.png).
 - **Server installs (developers):** `npx acrylvault up` installs the vault and broker as user services with a one-time setup code; see [docs/README.md](docs/README.md).
 
 ## Built on
@@ -918,7 +918,7 @@ All images are real screenshots from the sample-data walkthrough: desktop 1440 w
 
 ### Desktop apps, Bitwarden extension and films
 
-- Desktop app: [macOS light](../assets/site/desktop-macos-light.png) · [macOS dark](../assets/site/desktop-macos-dark.png) · [Windows light](../assets/site/desktop-windows-light.png) · [Windows dark](../assets/site/desktop-windows-dark.png) · [Linux light](../assets/site/desktop-linux-light.png) · [Linux dark](../assets/site/desktop-linux-dark.png) · [Linux tray menu](../assets/site/desktop-linux-tray.png)
+- Desktop app: [macOS light](../assets/site/desktop-macos-light.png) · [macOS dark](../assets/site/desktop-macos-dark.png) · [Windows light](../assets/site/desktop-windows-light.png) · [Windows dark](../assets/site/desktop-windows-dark.png) · [Linux light](../assets/site/desktop-linux-light.png) · [Linux dark](../assets/site/desktop-linux-dark.png) · [macOS tray menu](../assets/site/desktop-macos-tray.png) · [Linux tray menu](../assets/site/desktop-linux-tray.png)
 - Bitwarden browser extension: [self-hosted server URL](../assets/site/bitwarden-1.png) · [sign in](../assets/site/bitwarden-2.png) · [synced items](../assets/site/bitwarden-3.png) · [settings](../assets/site/bitwarden-4.png)
 - Films: [How it works (36 s)](../assets/site/how-it-works.mp4) · [Install in 1, 2, 3 (30 s)](../assets/site/install-film.mp4) · [Let your AI agent set it up (30 s)](../assets/site/agent-film.mp4)
 
