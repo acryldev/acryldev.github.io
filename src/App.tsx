@@ -4,7 +4,6 @@ import { Shell } from './components/Shell'
 import { BlendsPage } from './pages/BlendsPage'
 import { BootcampPage } from './pages/BootcampPage'
 import { DocsPage } from './pages/DocsPage'
-import { FrameworkDocsPage } from './pages/FrameworkDocsPage'
 import { EventsPage } from './pages/EventsPage'
 import { HomePage } from './pages/HomePage'
 import { PackagePage } from './pages/PackagePage'
@@ -48,8 +47,8 @@ export function App() {
         <Route path="packages/*" element={<LegacyRedirect from="/packages" to="/ecosystem/plugins" />} />
         <Route path="ui" element={<UiPage />} />
         <Route path="docs/platform" element={<DocsPage />} />
-        <Route path="docs" element={<FrameworkDocsPage />} />
-        <Route path="docs/*" element={<FrameworkDocsPage />} />
+        <Route path="docs" element={<ProjectDocs dataUrl="/docs/data.json" projectUrl="/" />} />
+        <Route path="docs/*" element={<ProjectDocs dataUrl="/docs/data.json" projectUrl="/" />} />
         <Route path="qr" element={<QrPage />} />
         <Route path="events" element={<EventsPage />} />
         <Route path="events/acrylbootcamp" element={<BootcampPage />} />

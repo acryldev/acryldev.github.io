@@ -89,7 +89,7 @@ function useOutline(article: HTMLElement | null, markdown: string): { items: Out
  * The documentation of one project (acryl.dev/<project>/docs): a sidebar by topic, search over every page, the page, its outline, "Edit on GitHub", the
  * previous and next page, and a link to the same text as plain markdown for agents. The data is the build's copy of the project's README.md and docs/**.
  */
-export function ProjectDocs({ dataUrl, projectUrl, agentUrl }: { readonly dataUrl: string; readonly projectUrl: string; readonly agentUrl?: string }) {
+export function ProjectDocs({ dataUrl, projectUrl }: { readonly dataUrl: string; readonly projectUrl: string }) {
   const load = useProject(dataUrl)
   const { '*': splat } = useParams()
   const { hash } = useLocation()
@@ -98,7 +98,7 @@ export function ProjectDocs({ dataUrl, projectUrl, agentUrl }: { readonly dataUr
   const [drawer, setDrawer] = useState(false)
   const [article, setArticle] = useState<HTMLElement | null>(null)
   const project = load.state === 'ready' ? load.project : undefined
-  const page = project?.pages.find((candidate) => candidate.key === key)
+  const page = project?.pages.find((candidate) => candidate.key === key) ?? project?.pages.find((candidate) => candidate.key.toLowerCase() === key.toLowerCase())
   const fresh = useFreshMarkdown(project ?? { repo: '', branch: 'main', basePath: '', slug: '', title: '', pages: [], tree: [] }, page)
   const markdown = fresh ?? page?.markdown ?? ''
   const { items, active } = useOutline(article, markdown)
@@ -126,7 +126,7 @@ export function ProjectDocs({ dataUrl, projectUrl, agentUrl }: { readonly dataUr
 
   if (load.state === 'loading') return <div className="page-width pdocs-status" role="status">Loading the documentation...</div>
   if (!project) return <div className="page-width pdocs-status" role="alert"><h1>The documentation could not be loaded.</h1><p>Try again in a moment, or <a href={projectUrl}>go back</a>.</p></div>
-  const agent = agentUrl ?? agentAllUrl(project)
+  const agent = agentAllUrl(project)
 
   return (
     <div className="pdocs">
@@ -154,7 +154,7 @@ export function ProjectDocs({ dataUrl, projectUrl, agentUrl }: { readonly dataUr
               <DocsMarkdown project={project} path={page.path}>{markdown}</DocsMarkdown>
               <div className="pdocs-meta">
                 <a href={editUrl(project, page.path)} target="_blank" rel="noreferrer"><Pencil aria-hidden="true" /> Edit on GitHub</a>
-                <a href={agentPageUrl({ basePath: project.basePath, ...(agentUrl ? { agentBase: agentUrl.replace(/\.md$/, '') } : {}) }, page.key)} target="_blank" rel="noreferrer"><Bot aria-hidden="true" /> This page as markdown</a>
+                <a href={agentPageUrl(project, page.key)} target="_blank" rel="noreferrer"><Bot aria-hidden="true" /> This page as markdown</a>
               </div>
               <div className="md-pager">
                 {previous ? <Link to={pageUrl(project, previous.key)}><ArrowLeft aria-hidden="true" /> {previous.title}</Link> : <span />}

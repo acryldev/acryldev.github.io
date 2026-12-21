@@ -151,3 +151,16 @@ public/acrylvault/release.json
 
 # Written by the deploy (scripts/sync-stars.mjs); never committed, so a build that cannot reach GitHub cannot ship an old number
 public/stars.json
+public/llms.txt
+public/docs/data.json
+public/docs/agent.md
+public/docs/agent/
+public/acrylvault/docs/data.json
+public/acrylvault/docs/agent.md
+public/acrylvault/docs/agent/
+public/acrylmicrovm/docs/data.json
+public/acrylmicrovm/docs/agent.md
+public/acrylmicrovm/docs/agent/
+public/acrylmicrovmts/docs/data.json
+public/acrylmicrovmts/docs/agent.md
+public/acrylmicrovmts/docs/agent/

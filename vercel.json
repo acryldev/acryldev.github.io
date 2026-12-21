@@ -29,9 +29,59 @@
           "value": "text/x-shellscript; charset=utf-8"
         }
       ]
+    },
+    {
+      "source": "/(.*)docs/agent(.*)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/docs/agent",
+      "destination": "/docs/agent.md"
+    },
+    {
+      "source": "/:project(acrylvault|acrylmicrovm|acrylmicrovmts)/docs/agent",
+      "destination": "/:project/docs/agent.md"
+    },
+    {
+      "source": "/docs/agent/:page*",
+      "destination": "/docs/agent/:page*.md"
+    },
+    {
+      "source": "/:project(acrylvault|acrylmicrovm|acrylmicrovmts)/docs/agent/:page*",
+      "destination": "/:project/docs/agent/:page*.md"
+    },
+    {
+      "source": "/:path*.(md|txt|json|xml|csv|yaml|yml|toml|rss|atom|map)",
+      "destination": "/__not_found__.txt"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
