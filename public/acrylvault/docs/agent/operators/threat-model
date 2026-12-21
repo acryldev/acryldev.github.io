@@ -12,7 +12,7 @@ Write the claim before the code. This page is that claim, plus the price of each
 
 | Tier | Attacker capability | What this design gives | What it does not give |
 |---|---|---|---|
-| **A** | steals database backups or object storage | nothing decryptable: no password verifier, no plaintext, no unwrapped key | metadata: who, when, how much, how many |
+| **A** | steals database backups or object storage | nothing decryptable: no plaintext, no unwrapped key; the password verifier is a peppered scrypt hash, useless for offline guessing without the server pepper | metadata: who, when, how much, how many |
 | **B** | honest-but-curious operator: runs the servers, reads the DB and logs, serves authentic client code | ciphertext and metadata only | — |
 | **C** | malicious operator: can also serve modified client JavaScript | **nothing**; it can steal the password at login | requires signed/reproducible builds, SRI, CSP, transparency |
 | **D** | operator controls the hypervisor | **nothing** in VM memory | requires confidential computing (SEV-SNP/TDX) |
@@ -23,7 +23,7 @@ Marketing may claim A and B. Claiming C or D without the corresponding engineeri
 
 | Asset | A | B | C | D |
 |---|---|---|---|---|
-| password | ✔ never sent, never stored | ✔ | ✘ code can read it | ✘ |
+| password | ✔ never sent; only a peppered verifier of the client login hash is stored | ✔ | ✘ code can read it | ✘ |
 | `exportKey`, master key, DEKs | ✔ | ✔ | ✘ | ✘ |
 | workspace / snapshot keys | ✔ | ✔ | ✘ | ✘ |
 | document and secret content | ✔ | ✔ | ✘ | ✘ in RAM |
@@ -45,8 +45,8 @@ Marketing may claim A and B. Claiming C or D without the corresponding engineeri
 
 | Attack | Answer |
 |---|---|
-| stolen DB, offline guessing on the record | record is not a password verifier; without the OPRF seed there is nothing to guess against |
-| stolen DB **and** the OPRF seed | each guess costs one Argon2id; weak passwords fall, strong ones do not |
+| stolen DB, offline guessing on the record | `passwordVerifier` is `scrypt(salt, HMAC-SHA256(pepper, masterPasswordHash))`; the random 32-byte pepper lives in `secrets.json` (0600), not in the DB, so a stolen database alone cannot test password guesses against the verifier |
+| stolen DB **and** server secrets (`pepper`, OPAQUE setup) | the attacker can test guesses against the verifier: each guess costs one HMAC and one scrypt (N=32768, r=8, p=1), plus the web client's OPAQUE Argon2id when attacking that flow; weak passwords fall, strong ones do not |
 | account enumeration | dummy OPAQUE response for unknown users |
 | server substitutes its own OPAQUE setup | server static public key is pinned in the client |
 | server swaps a key box | domain byte, version, `workspaceId`, `workspaceKeyId`, `documentId`, `snapshotId` checked after decryption |

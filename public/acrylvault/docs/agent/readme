@@ -10,6 +10,12 @@
 
 > Moved from `acryldev/acrylmicrovmts@1b1f6a9` on 2026-12-21. Built on [acrylmicrovmts](https://github.com/acryldev/acrylmicrovmts) for its TypeScript microVM layer and crypto primitives, used as a normal npm dependency; see [NOTICE.md](NOTICE.md) for attributions.
 
+![acrylvault: your items in the app, or in a Bitwarden app pointed at a server install](docs/assets/site/items-desktop-light.png)
+
+[![Install acrylvault in 1, 2, 3: download, open, choose a password, add an item, connect Bitwarden](docs/assets/site/install-film.jpg)](docs/assets/site/install-film.mp4)
+
+**Watch:** [Install in 1, 2, 3 (30 s, silent)](docs/assets/site/install-film.mp4) · [How it works (36 s, silent)](docs/assets/site/how-it-works.mp4) · [Let your AI agent set it up (30 s, silent)](docs/assets/site/agent-film.mp4)
+
 ## Download
 
 One installer, everything inside. First start of the unsigned build: on macOS right-click the app and choose Open; on Windows click More info, then Run anyway.
@@ -30,6 +36,8 @@ Copy this prompt into Claude Code, DeepSeek or another agent. It installs acrylv
 Set up acrylvault for me. Read https://acryl.dev/acrylvault/install.md and follow it for this computer: download the acrylvault installer for my operating system and CPU, install and start it, and open the browser at the "Create your vault" page so I can choose my master password. After I have created the vault, ask me to turn on "Let AI agents use selected keys" in Settings (it is off by default), then connect yourself as an agent named "desktop-agent" with the scope the guide lists for a fresh vault, verify the MCP connection, and tell me the one-line MCP command. Do not ask me to run terminal commands, install Node, or paste any key; never print or store my master password.
 ```
 
+[![Let your AI agent set it up](docs/assets/site/agent-film.jpg)](docs/assets/site/agent-film.mp4)
+
 Machine-readable install guide: [docs/install.md](docs/install.md) and [docs/llms.txt](docs/llms.txt), served at <https://acryl.dev/acrylvault/install.md> and <https://acryl.dev/acrylvault/llms.txt>.
 
 ## acrylvault in 3 steps
@@ -46,8 +54,8 @@ The first run goes straight to **Create your vault**, with no setup code. Choose
 
 ### 3. Add items, use Bitwarden, connect an agent if you want
 
-- **Add items** in the web client (Items > Add item) or in any Bitwarden app. The vault server stores only encrypted data.
-- **Use with Bitwarden:** Settings shows the local server URL with a Copy button and the three illustrated steps for Bitwarden apps and the Bitwarden CLI. The local CA is offered to this computer's trust store so Bitwarden accepts the HTTPS URL.
+- **Add items** in the web client (Items > Add item). With a server install, any Bitwarden app, including a phone on your tailnet, opens the same vault; a desktop install accepts Bitwarden apps on this computer. The vault server stores only encrypted data.
+- **Use with Bitwarden:** Settings shows the local server URL with a Copy button and the three illustrated steps for Bitwarden apps and the Bitwarden CLI. On a server install, phones and other computers use the server's Tailscale or HTTPS address; a desktop install's certificate covers only `127.0.0.1` and `localhost`, so Bitwarden apps on this computer are the ones that can connect to it. The local CA is offered to this computer's trust store so Bitwarden accepts the HTTPS URL.
 - **AI agents are optional and off by default.** With the switch off, no broker port is open and acrylvault is a plain password and key vault. Turn on **Let AI agents use selected keys** in Settings to open the local broker on `127.0.0.1`; then connect an agent (the Agents page or the prompt above) and give it scoped tokens. The broker injects allowed credentials, never returns them, and signs every call and refusal into Activity.
 - **Tray / menu bar:** Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates..., Quit. Closing the window hides to the tray; Quit stops the local services.
 - **Server installs (developers):** `npx acrylvault up` installs the vault and broker as user services with a one-time setup code; see [docs/README.md](docs/README.md).

@@ -8,7 +8,7 @@ One page at a time: https://acryl.dev/acrylmicrovmts/docs/agent/<page>  (the sam
 
 ## Pages
 
-- acrylmicrovmts docs (docs/README.md): https://acryl.dev/acrylmicrovmts/docs/agent/index.md
+- acrylmicrovmts docs (docs/README.md): https://acryl.dev/acrylmicrovmts/docs/agent/_overview.md
 - Project README (README.md): https://acryl.dev/acrylmicrovmts/docs/agent/readme.md
 - Architecture (docs/operators/architecture.md): https://acryl.dev/acrylmicrovmts/docs/agent/operators/architecture.md
 - Decisions (docs/operators/decisions.md): https://acryl.dev/acrylmicrovmts/docs/agent/operators/decisions.md

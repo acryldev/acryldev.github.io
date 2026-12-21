@@ -315,7 +315,7 @@ get a real management page and an MCP server; install and uninstall are one comm
 ### Docs, screenshots and proof
 
 - Short user guide `docs/operators/user-guide.md` and README/docs links, with real screenshots under
-  `docs/assets/vault/` covering every screen at desktop 1440 and phone 390, light and dark.
+  `docs/assets/site/` covering every screen at desktop 1440 and phone 390, light and dark.
 - Proof on z370n in a fresh throwaway home with an isolated service instance and free ports:
   install with the packed package via `npx`, Playwright walk from "Create your vault" through the
   first saved item, `bw` CLI sync seeing that item, Connect an agent and one agent call through the
@@ -359,7 +359,7 @@ get a real management page and an MCP server; install and uninstall are one comm
 - **UI copy fixes:** item rows show distinct Copy username (user icon) and Copy password (key
   icon) buttons with tooltips and aria-labels; the Agents subtitle reads "What each agent can use.
   Revoke takes effect at once."; screenshots and the user guide were refreshed. The user guide is
-  `docs/operators/user-guide.md`, with all screenshots under `docs/assets/vault/`.
+  `docs/operators/user-guide.md`, with all screenshots under `docs/assets/site/`.
 - **Next:** the owner has claimed the live vault and logged in; checking the Bitwarden browser
   extension with the server URL remains the next compatibility check. If a future claim code
   expires, rerunning `npx acrylvault up` on the same home generates a fresh 30-minute code.

@@ -418,10 +418,10 @@ put this behind an existing MITM proxy, and the limits you must not paper over.
 screenshots in the README come from it.
 
 Live: **<https://acryl.dev/acrylvault>** · Explainer:
-[`docs/assets/video/how-it-works.mp4`](assets/video/how-it-works.mp4).
+[`docs/assets/site/how-it-works.mp4`](../assets/site/how-it-works.mp4).
 
 ## Next
 
-- [docs/architecture.md](architecture.md) — the module map and why the boundaries are there
-- [docs/protocol.md](protocol.md) — byte layouts, AAD, clocks, error registry
-- [docs/threat-model.md](threat-model.md) — what the claims mean before you print them
+- [docs/architecture.md](architecture.md) - the module map and why the boundaries are there
+- [docs/protocol.md](protocol.md) - byte layouts, AAD, clocks, error registry
+- [docs/threat-model.md](threat-model.md) - what the claims mean before you print them

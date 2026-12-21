@@ -8,7 +8,7 @@ One page at a time: https://acryl.dev/acrylmicrovm/docs/agent/<page>  (the same 
 
 ## Pages
 
-- ACRYL microVMs documentation (docs/README.md): https://acryl.dev/acrylmicrovm/docs/agent/index.md
+- ACRYL microVMs documentation (docs/README.md): https://acryl.dev/acrylmicrovm/docs/agent/_overview.md
 - Project README (README.md): https://acryl.dev/acrylmicrovm/docs/agent/readme.md
 - FAQ (docs/faq.md): https://acryl.dev/acrylmicrovm/docs/agent/faq.md
 - Concepts (docs/concepts/README.md): https://acryl.dev/acrylmicrovm/docs/agent/concepts.md

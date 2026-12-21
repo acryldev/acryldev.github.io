@@ -8,7 +8,7 @@ One page at a time: https://acryl.dev/acrylvault/docs/agent/<page>  (the same ad
 
 ## Pages
 
-- acrylvault (docs/README.md): https://acryl.dev/acrylvault/docs/agent/index.md
+- acrylvault (docs/README.md): https://acryl.dev/acrylvault/docs/agent/_overview.md
 - Project README (README.md): https://acryl.dev/acrylvault/docs/agent/readme.md
 - acrylvault agent install guide (docs/install.md): https://acryl.dev/acrylvault/docs/agent/install.md
 - Agent setup prompt (docs/agent-setup-prompt.md): https://acryl.dev/acrylvault/docs/agent/agent-setup-prompt.md
@@ -42,11 +42,13 @@ One page at a time: https://acryl.dev/acrylvault/docs/agent/<page>  (the same ad
 
 acrylvault is a small secrets vault you run yourself, with a web client, a Bitwarden-compatible server, and a local broker that lets agents use credentials without ever holding them.
 
-You can add items in our web client or in any standard Bitwarden app (browser extension, desktop app, phone app, CLI). The vault server stores only encrypted data. Your master password never leaves your browser or Bitwarden app.
+You can add items in our web client. With a server install, any standard Bitwarden app (browser extension, desktop app, phone app, CLI) opens the same vault; a desktop install accepts Bitwarden apps on this computer. The vault server stores only encrypted data. Your master password never leaves your browser or Bitwarden app.
 
-> **Prototype, no external audit yet.** Use it for test entries, or keep a backup you control. The [security model](#security-model-in-plain-words) below says what the server can and cannot see, plainly.
+> **Prototype, no external audit yet.** Use it for test entries, or keep a backup you control. The [security model](#security-model-in-plain-words) below says what the server can and cannot see, plainly. [How it works (36 s, silent)](assets/site/how-it-works.mp4).
 
 ## Set up with an AI agent
+
+[Let your AI agent set it up (30 s, silent)](assets/site/agent-film.mp4)
 
 Copy this prompt into Claude Code, DeepSeek or another agent. It installs acrylvault for you, opens the browser so you choose your master password, and connects itself after you turn on "Let AI agents use selected keys" in Settings. AI agent access is off by default: with it off, no broker port is open.
 
@@ -77,6 +79,8 @@ You need:
 - Optional: [Tailscale](https://tailscale.com/) signed in on this machine. When it is available, the installer uses a trusted Tailscale HTTPS address that also works from your phone or other devices on your tailnet.
 
 ### 1. Install
+
+[Install in 1, 2, 3 (30 s, silent)](assets/site/install-film.mp4)
 
 Run this in a terminal:
 
@@ -113,9 +117,9 @@ Your master password unlocks your vault only on your device. It is never sent to
 
 | New vault: Create your vault | Existing account: Set your master password |
 |---|---|
-| ![Create your vault, desktop light](assets/vault/create-form-light.png) | ![Set your master password, desktop light](assets/vault/claim-form-light.png) |
+| ![Create your vault, desktop light](assets/site/create-server-form-light.png) | ![Set your master password, desktop light](assets/site/claim-form-light.png) |
 
-Phone and dark versions of every screen are in the [screenshot gallery](operators/user-guide.md#screenshots-every-screen-in-both-layouts-and-themes).
+Phone and dark versions of every screen are in the [screenshot gallery](operators/user-guide.md#7-screenshots-every-screen-in-both-layouts-and-themes).
 
 After setup, later visits show **Welcome back**. Enter your email and master password, or select **Unlock vault**.
 
@@ -125,11 +129,11 @@ After setup, later visits show **Welcome back**. Enter your email and master pas
 - **Use with Bitwarden:** open **Settings**, copy the server URL under **Use with Bitwarden**, and point a Bitwarden app or the CLI at it. See [Use with Bitwarden apps](#use-with-bitwarden-apps).
 - **Connect an agent:** open **Agents** and select **Connect an agent**. Pick the scopes the agent may use, then copy its one-line MCP command. See [Connect an agent](#connect-an-agent).
 
-![Items, desktop light](assets/vault/items-desktop-light.png)
+![Items, desktop light](assets/site/items-desktop-light.png)
 
-![Agents, desktop light](assets/vault/agents-main-light.png)
+![Agents, desktop light](assets/site/agents-desktop-light.png)
 
-![Settings with Use with Bitwarden, desktop light](assets/vault/settings-bitwarden-light.png)
+![Settings with Use with Bitwarden, desktop light](assets/site/settings-bitwarden-light.png)
 
 ### Install options
 
@@ -144,13 +148,23 @@ After setup, later visits show **Welcome back**. Enter your email and master pas
 
 The default install is reachable only from this machine at `127.0.0.1`. Use the Tailscale URL when you want to reach it from a phone or another computer on your tailnet.
 
+### The desktop app
+
+The same vault also ships as a desktop app for macOS, Windows and Linux. Download the installer from [README](../README.md), open it, and choose your master password: the first run goes straight to **Create your vault** with no setup code. The app runs the vault and broker on `127.0.0.1`, lives in the menu bar or tray, and offers **Let AI agents use selected keys** off by default in Settings.
+
+Window captures: [macOS light](assets/site/desktop-macos-light.png) · [macOS dark](assets/site/desktop-macos-dark.png) · [Windows light](assets/site/desktop-windows-light.png) · [Windows dark](assets/site/desktop-windows-dark.png) · [Linux light](assets/site/desktop-linux-light.png) · [Linux dark](assets/site/desktop-linux-dark.png) · [Linux tray menu](assets/site/desktop-linux-tray.png).
+
 ## Use with Bitwarden apps
 
-Our web client and the standard Bitwarden apps open the same encrypted items. Add an item in Bitwarden and it appears here after **Refresh** (or on the next visit); edit it here and Bitwarden sees the change on its next sync.
+Our web client and the standard Bitwarden apps open the same encrypted items. With a desktop install, this works for Bitwarden apps on the same computer: its certificate covers only `127.0.0.1` and `localhost`, so a phone cannot connect to it; use a server install for phones and other devices. Add an item in Bitwarden and it appears here after **Refresh** (or on the next visit); edit it here and Bitwarden sees the change on its next sync.
 
 First copy the server URL: open **Settings** in the web client, find **Use with Bitwarden**, and select **Copy URL** next to **Server URL**. It is the same URL you opened the web client at.
 
-![Settings: Use with Bitwarden with the server URL and Copy URL button](assets/vault/settings-bitwarden-light.png)
+![Settings: Use with Bitwarden with the server URL and Copy URL button](assets/site/settings-bitwarden-light.png)
+
+| Self-hosted server URL in the Bitwarden extension | Signed in, items synced |
+|---|---|
+| ![Bitwarden extension: Self-hosted environment with the Server URL](assets/site/bitwarden-1.png) | ![Bitwarden extension: Vault with the synced items](assets/site/bitwarden-3.png) |
 
 The first step in every Bitwarden app is the same: on the sign-in screen, open **Logging in on** and choose **Self-hosted**. Then paste the server URL into **Server URL** and select **Save**.
 
@@ -242,9 +256,9 @@ A fresh install starts with no agent scopes. A scope is one allowed API rule: an
 4. Select **Create agent token**.
 5. Copy the one-line command shown in **Agent connected**. The token is shown once and is valid for 30 days; only a hash of it is stored on the server. Select **Done**.
 
-![Agents page with Connect an agent and Agent how-to](assets/vault/agents-main-light.png)
+![Agents page with Connect an agent and Agent how-to](assets/site/agents-desktop-light.png)
 
-![Connect an agent dialog: name and allowed scopes](assets/vault/connect-dialog-light.png)
+![Connect an agent dialog: name and allowed scopes](assets/site/connect-dialog-light.png)
 
 ### MCP one-liner
 
@@ -266,13 +280,13 @@ The **Agent how-to** button on the Agents page shows this line and a raw HTTP ex
 
 When an agent uses `request_access`, a pending request card appears at the top of **Agents**. Select **Approve** to add that scope to the agent right away, or **Deny** to refuse it. The decision is recorded in Activity.
 
-![Pending agent access request, desktop light](assets/vault/agents-request-desktop-light.png)
+![Pending agent access request, desktop light](assets/site/agents-desktop-light.png)
 
 ## Activity and revoking
 
 Open **Activity** to see every brokered call, refusal and access request as a readable row: which agent used which service, the time, the method and path, and the status. The green banner confirms that the signed, hash-chained log verifies. Select **Refresh** to reload it.
 
-![Activity: signed log verified and readable rows](assets/vault/activity-desktop-light.png)
+![Activity: signed log verified and readable rows](assets/site/activity-desktop-light.png)
 
 To revoke an agent:
 
@@ -289,7 +303,7 @@ Open **Settings** and find **Backup & export**.
 - **Download backup** downloads `acrylvault-backup-YYYY-MM-DD.json`. It contains your vault and broker state files: encrypted items, wrapped keys, broker keys, agent records, scopes and the signed audit log. It is still encrypted, but it also holds the broker keys, so keep it private. You need this file to restore your install, including your connected agents and audit history.
 - **Export items** downloads decrypted items as **JSON** or **CSV** for your own records. These files are plain text; keep them somewhere safe and delete them when you no longer need them.
 
-![Settings: Backup & export and Download backup](assets/vault/settings-desktop-light.png)
+![Settings: Backup & export and Download backup](assets/site/settings-desktop-light.png)
 
 ### Restore from an encrypted backup
 
@@ -350,7 +364,7 @@ On macOS the services are launchd agents named `com.acrylvault.acrylvault-restor
 
 The vault key is re-protected with the new password; your items stay intact. Bitwarden apps and the CLI log in with the new master password right away. This browser then signs out, so log in again with the new password.
 
-![Settings: Change master password](assets/vault/settings-desktop-light.png)
+![Settings: Change master password](assets/site/settings-desktop-light.png)
 
 ## Uninstall
 
@@ -444,8 +458,8 @@ acrylvault is a prototype. It has no external security audit yet. Do not put you
 
 What the vault server sees, and does not see:
 
-- **Items are encrypted on your device.** The web client and the Bitwarden apps encrypt each item with a key derived from your master password before sending it. The server stores ciphertext, item names in ciphertext, sizes and timestamps. It cannot read your usernames, passwords, notes or website addresses.
-- **Your master password is never sent.** In our web client, login uses OPAQUE (a password login that does not send the password or a password hash to the server). Bitwarden apps send a derived login hash; the server stores a further hash, never the master password.
+- **Items are encrypted on your device.** The web client and the Bitwarden apps encrypt each item with a key derived from your master password before sending it. The server stores ciphertext (item names too), sizes and timestamps, plus account records and a password verifier. It cannot read your usernames, passwords, notes or website addresses.
+- **Your master password is never sent.** In our web client, login uses OPAQUE (a password login that does not send the password or a password hash to the server). Bitwarden apps send a derived login hash; the server stores `scrypt(salt, HMAC-SHA256(pepper, masterPasswordHash))`. The random pepper and OPAQUE setup live in `secrets.json` (mode 0600), apart from the vault database, so a stolen database alone cannot test password guesses; an attacker with both the database and the server secrets can guess weak master passwords offline.
 - **The server can see metadata:** how many items and folders you have, their sizes, when they change, when you log in, and the server URL you use. That is normal for an encrypted vault and is not hidden.
 - **The server cannot stop a modified web client.** Whoever controls the server (or a network attacker who can change the served page) could serve a malicious web client that steals your master password while you type it. That is why the certificate matters and why you should run the vault on a machine you control.
 - **The broker can decrypt items while it runs.** To let an agent use a credential, the broker holds a key envelope for your vault. The broker decrypts only the item for an allowed call, in memory, for that one request. It never writes the plaintext into the vault, the audit log, or the agent's response. Anyone who controls the broker host, or can read the vault files and the broker key files together, can recover the vault items. Run the broker on a machine you trust, and keep it on loopback or your private tailnet.
@@ -458,7 +472,7 @@ For the full tiers and guarantees, read [operators/threat-model.md](operators/th
 
 ## All screenshots and operator docs
 
-Every web client screen is captured at desktop 1440 wide and phone 390 wide, in light and dark themes, under [`assets/vault/`](assets/vault). The full gallery with those tables is in [operators/user-guide.md](operators/user-guide.md#screenshots-every-screen-in-both-layouts-and-themes).
+Every web client screen is captured at desktop 1440 wide and phone 390 wide, in light and dark themes, under [`assets/site/`](assets/site). The full gallery with those tables is in [operators/user-guide.md](operators/user-guide.md#7-screenshots-every-screen-in-both-layouts-and-themes).
 
 Older operator and library docs live under [`operators/`](operators/):
 
@@ -466,7 +480,7 @@ Older operator and library docs live under [`operators/`](operators/):
 - [operators/agent-broker.md](operators/agent-broker.md): broker policy, tokens, guarantees and limits.
 - [operators/agent-broker-how-to.md](operators/agent-broker-how-to.md): raw HTTP call shape for agents.
 - The vault/broker documentation above; crypto primitives from acrylmicrovmts are documented at https://github.com/acryldev/acrylmicrovmts.
-- [operators/architecture.md](operators/architecture.md), [operators/key-hierarchy.md](operators/key-hierarchy.md), [operators/protocol.md](operators/protocol.md), [operators/threat-model.md](operators/threat-model.md), [operators/testing.md](operators/testing.md), [operators/decisions.md](operators/decisions.md), [operators/provenance.md](operators/provenance.md), [docs/README.md](docs/README.md).
+- [operators/architecture.md](operators/architecture.md), [operators/key-hierarchy.md](operators/key-hierarchy.md), [operators/protocol.md](operators/protocol.md), [operators/threat-model.md](operators/threat-model.md), [operators/testing.md](operators/testing.md), [operators/decisions.md](operators/decisions.md), [operators/provenance.md](operators/provenance.md).
 - [specs/001-user-owned-vault.md](specs/001-user-owned-vault.md) and [specs/002-broker-vault-bitwarden.md](specs/002-broker-vault-bitwarden.md): design records and proof ledgers.
 
 ---
@@ -482,6 +496,12 @@ Older operator and library docs live under [`operators/`](operators/):
 **Your passwords and keys, yours alone.** acrylvault is an all-in-one secrets server and secrets broker for agents: a Bitwarden-compatible vault, web client, local MCP server and desktop app for macOS, Windows and Linux.
 
 > Moved from `acryldev/acrylmicrovmts@1b1f6a9` on 2026-12-21. Built on [acrylmicrovmts](https://github.com/acryldev/acrylmicrovmts) for its TypeScript microVM layer and crypto primitives, used as a normal npm dependency; see [NOTICE.md](NOTICE.md) for attributions.
+
+![acrylvault: your items in the app, or in a Bitwarden app pointed at a server install](docs/assets/site/items-desktop-light.png)
+
+[![Install acrylvault in 1, 2, 3: download, open, choose a password, add an item, connect Bitwarden](docs/assets/site/install-film.jpg)](docs/assets/site/install-film.mp4)
+
+**Watch:** [Install in 1, 2, 3 (30 s, silent)](docs/assets/site/install-film.mp4) · [How it works (36 s, silent)](docs/assets/site/how-it-works.mp4) · [Let your AI agent set it up (30 s, silent)](docs/assets/site/agent-film.mp4)
 
 ## Download
 
@@ -503,6 +523,8 @@ Copy this prompt into Claude Code, DeepSeek or another agent. It installs acrylv
 Set up acrylvault for me. Read https://acryl.dev/acrylvault/install.md and follow it for this computer: download the acrylvault installer for my operating system and CPU, install and start it, and open the browser at the "Create your vault" page so I can choose my master password. After I have created the vault, ask me to turn on "Let AI agents use selected keys" in Settings (it is off by default), then connect yourself as an agent named "desktop-agent" with the scope the guide lists for a fresh vault, verify the MCP connection, and tell me the one-line MCP command. Do not ask me to run terminal commands, install Node, or paste any key; never print or store my master password.
 ```
 
+[![Let your AI agent set it up](docs/assets/site/agent-film.jpg)](docs/assets/site/agent-film.mp4)
+
 Machine-readable install guide: [docs/install.md](docs/install.md) and [docs/llms.txt](docs/llms.txt), served at <https://acryl.dev/acrylvault/install.md> and <https://acryl.dev/acrylvault/llms.txt>.
 
 ## acrylvault in 3 steps
@@ -519,8 +541,8 @@ The first run goes straight to **Create your vault**, with no setup code. Choose
 
 ### 3. Add items, use Bitwarden, connect an agent if you want
 
-- **Add items** in the web client (Items > Add item) or in any Bitwarden app. The vault server stores only encrypted data.
-- **Use with Bitwarden:** Settings shows the local server URL with a Copy button and the three illustrated steps for Bitwarden apps and the Bitwarden CLI. The local CA is offered to this computer's trust store so Bitwarden accepts the HTTPS URL.
+- **Add items** in the web client (Items > Add item). With a server install, any Bitwarden app, including a phone on your tailnet, opens the same vault; a desktop install accepts Bitwarden apps on this computer. The vault server stores only encrypted data.
+- **Use with Bitwarden:** Settings shows the local server URL with a Copy button and the three illustrated steps for Bitwarden apps and the Bitwarden CLI. On a server install, phones and other computers use the server's Tailscale or HTTPS address; a desktop install's certificate covers only `127.0.0.1` and `localhost`, so Bitwarden apps on this computer are the ones that can connect to it. The local CA is offered to this computer's trust store so Bitwarden accepts the HTTPS URL.
 - **AI agents are optional and off by default.** With the switch off, no broker port is open and acrylvault is a plain password and key vault. Turn on **Let AI agents use selected keys** in Settings to open the local broker on `127.0.0.1`; then connect an agent (the Agents page or the prompt above) and give it scoped tokens. The broker injects allowed credentials, never returns them, and signs every call and refusal into Activity.
 - **Tray / menu bar:** Open vault, Lock, Copy server URL for Bitwarden apps, Start at login, Check for Updates..., Quit. Closing the window hides to the tray; Quit stops the local services.
 - **Server installs (developers):** `npx acrylvault up` installs the vault and broker as user services with a one-time setup code; see [docs/README.md](docs/README.md).
@@ -785,11 +807,11 @@ and the old legacy password file is removed after the claim succeeds.
 
 Later visits show **Welcome back**, where you enter your email and master password.
 
-![Create your vault, desktop light](../assets/vault/create-desktop-light.png)
+![Create your vault, desktop light](../assets/site/create-server-desktop-light.png)
 
-![Set your master password (existing account), desktop light](../assets/vault/claim-desktop-light.png)
+![Set your master password (existing account), desktop light](../assets/site/claim-desktop-light.png)
 
-![Items, desktop dark](../assets/vault/items-desktop-dark.png)
+![Items, desktop dark](../assets/site/items-desktop-dark.png)
 
 ## 3. Items
 
@@ -803,7 +825,7 @@ showing it. Select an item to edit it, or use **Add item** to save a new login.
   and moves them to No folder.
 - Delete inside the edit dialog after confirming.
 
-![Edit an item, desktop light](../assets/vault/item-desktop-light.png)
+![Edit an item, desktop light](../assets/site/item-desktop-light.png)
 
 ## 4. Agents
 
@@ -828,9 +850,9 @@ When an agent asks for another scope, a pending **Access request** appears on Ag
 access on its next call. The Agents page also links to the full Agent how-to with the HTTP call
 shape.
 
-![Agents, desktop light](../assets/vault/agents-desktop-light.png)
+![Agents, desktop light](../assets/site/agents-desktop-light.png)
 
-![Connect an agent, phone light](../assets/vault/connect-phone-light.png)
+![Connect an agent, phone light](../assets/site/connect-phone-light.png)
 
 ## 5. Activity
 
@@ -838,7 +860,7 @@ Activity shows the broker's signed audit log as readable rows, for example
 `agent all0e/topbar-timing read Coolify`, with the time, request path and status. Refused calls
 and access requests appear too. The banner confirms the hash chain and signatures verify.
 
-![Activity, desktop dark](../assets/vault/activity-desktop-dark.png)
+![Activity, desktop dark](../assets/site/activity-desktop-dark.png)
 
 ## 6. Settings
 
@@ -854,45 +876,51 @@ and access requests appear too. The banner confirms the hash chain and signature
   are plain text; keep them somewhere safe. Keep the encrypted backup private too: it contains the
   broker keys needed to restore the install.
 
-![Settings, desktop light](../assets/vault/settings-desktop-light.png)
+![Settings, desktop light](../assets/site/settings-desktop-light.png)
 
 ## 7. Screenshots: every screen in both layouts and themes
 
-All images are real screenshots from the fresh-install walkthrough on Linux: desktop 1440 wide and
-phone 390 wide, light and dark.
+All images are real screenshots from the sample-data walkthrough: desktop 1440 wide and phone 390 wide, light and dark. The server screens use a one-time setup code; the desktop app opens straight to **Create your vault** with no setup code.
 
 ### Setup and sign in
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Create desktop light](../assets/vault/create-desktop-light.png) | ![Create desktop dark](../assets/vault/create-desktop-dark.png) | ![Create phone light](../assets/vault/create-phone-light.png) | ![Create phone dark](../assets/vault/create-phone-dark.png) |
-| ![Claim desktop light](../assets/vault/claim-desktop-light.png) | ![Claim desktop dark](../assets/vault/claim-desktop-dark.png) | ![Claim phone light](../assets/vault/claim-phone-light.png) | ![Claim phone dark](../assets/vault/claim-phone-dark.png) |
-| ![Login desktop light](../assets/vault/login-desktop-light.png) | ![Login desktop dark](../assets/vault/login-desktop-dark.png) | ![Login phone light](../assets/vault/login-phone-light.png) | ![Login phone dark](../assets/vault/login-phone-dark.png) |
+| ![Create server desktop light](../assets/site/create-server-desktop-light.png) | ![Create server desktop dark](../assets/site/create-server-desktop-dark.png) | ![Create server phone light](../assets/site/create-server-phone-light.png) | ![Create server phone dark](../assets/site/create-server-phone-dark.png) |
+| ![Desktop create desktop light](../assets/site/create-desktop-light.png) | ![Desktop create desktop dark](../assets/site/create-desktop-dark.png) | ![Desktop create phone light](../assets/site/create-phone-light.png) | ![Desktop create phone dark](../assets/site/create-phone-dark.png) |
+| ![Claim desktop light](../assets/site/claim-desktop-light.png) | ![Claim desktop dark](../assets/site/claim-desktop-dark.png) | ![Claim phone light](../assets/site/claim-phone-light.png) | ![Claim phone dark](../assets/site/claim-phone-dark.png) |
+| ![Login desktop light](../assets/site/login-desktop-light.png) | ![Login desktop dark](../assets/site/login-desktop-dark.png) | ![Login phone light](../assets/site/login-phone-light.png) | ![Login phone dark](../assets/site/login-phone-dark.png) |
 
-### Items
+### Items and folders
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Items desktop light](../assets/vault/items-desktop-light.png) | ![Items desktop dark](../assets/vault/items-desktop-dark.png) | ![Items phone light](../assets/vault/items-phone-light.png) | ![Items phone dark](../assets/vault/items-phone-dark.png) |
-| ![Item dialog desktop light](../assets/vault/item-desktop-light.png) | ![Item dialog desktop dark](../assets/vault/item-desktop-dark.png) | ![Item dialog phone light](../assets/vault/item-phone-light.png) | ![Item dialog phone dark](../assets/vault/item-phone-dark.png) |
+| ![Items desktop light](../assets/site/items-desktop-light.png) | ![Items desktop dark](../assets/site/items-desktop-dark.png) | ![Items phone light](../assets/site/items-phone-light.png) | ![Items phone dark](../assets/site/items-phone-dark.png) |
+| ![Folders desktop light](../assets/site/folders-desktop-light.png) | ![Folders desktop dark](../assets/site/folders-desktop-dark.png) | ![Folders phone light](../assets/site/folders-phone-light.png) | ![Folders phone dark](../assets/site/folders-phone-dark.png) |
+| ![Item dialog desktop light](../assets/site/item-desktop-light.png) | ![Item dialog desktop dark](../assets/site/item-desktop-dark.png) | ![Item dialog phone light](../assets/site/item-phone-light.png) | ![Item dialog phone dark](../assets/site/item-phone-dark.png) |
 
 ### Agents
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Agents desktop light](../assets/vault/agents-desktop-light.png) | ![Agents desktop dark](../assets/vault/agents-desktop-dark.png) | ![Agents phone light](../assets/vault/agents-phone-light.png) | ![Agents phone dark](../assets/vault/agents-phone-dark.png) |
-| ![Connect desktop light](../assets/vault/connect-desktop-light.png) | ![Connect desktop dark](../assets/vault/connect-desktop-dark.png) | ![Connect phone light](../assets/vault/connect-phone-light.png) | ![Connect phone dark](../assets/vault/connect-phone-dark.png) |
-| ![How-to desktop light](../assets/vault/howto-desktop-light.png) | ![How-to desktop dark](../assets/vault/howto-desktop-dark.png) | ![How-to phone light](../assets/vault/howto-phone-light.png) | ![How-to phone dark](../assets/vault/howto-phone-dark.png) |
-
-Extra states: [pending access request, desktop light](../assets/vault/agents-request-desktop-light.png)
-and [agent line shown once, desktop light](../assets/vault/connect-token-desktop-light.png).
+| ![Agents off desktop light](../assets/site/agents-off-desktop-light.png) | ![Agents off desktop dark](../assets/site/agents-off-desktop-dark.png) | ![Agents off phone light](../assets/site/agents-off-phone-light.png) | ![Agents off phone dark](../assets/site/agents-off-phone-dark.png) |
+| ![Agents desktop light](../assets/site/agents-desktop-light.png) | ![Agents desktop dark](../assets/site/agents-desktop-dark.png) | ![Agents phone light](../assets/site/agents-phone-light.png) | ![Agents phone dark](../assets/site/agents-phone-dark.png) |
+| ![Connect desktop light](../assets/site/connect-desktop-light.png) | ![Connect desktop dark](../assets/site/connect-desktop-dark.png) | ![Connect phone light](../assets/site/connect-phone-light.png) | ![Connect phone dark](../assets/site/connect-phone-dark.png) |
 
 ### Activity and settings
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Activity desktop light](../assets/vault/activity-desktop-light.png) | ![Activity desktop dark](../assets/vault/activity-desktop-dark.png) | ![Activity phone light](../assets/vault/activity-phone-light.png) | ![Activity phone dark](../assets/vault/activity-phone-dark.png) |
-| ![Settings desktop light](../assets/vault/settings-desktop-light.png) | ![Settings desktop dark](../assets/vault/settings-desktop-dark.png) | ![Settings phone light](../assets/vault/settings-phone-light.png) | ![Settings phone dark](../assets/vault/settings-phone-dark.png) |
+| ![Activity desktop light](../assets/site/activity-desktop-light.png) | ![Activity desktop dark](../assets/site/activity-desktop-dark.png) | ![Activity phone light](../assets/site/activity-phone-light.png) | ![Activity phone dark](../assets/site/activity-phone-dark.png) |
+| ![Settings desktop light](../assets/site/settings-desktop-light.png) | ![Settings desktop dark](../assets/site/settings-desktop-dark.png) | ![Settings phone light](../assets/site/settings-phone-light.png) | ![Settings phone dark](../assets/site/settings-phone-dark.png) |
+| ![Settings off desktop light](../assets/site/settings-off-desktop-light.png) | ![Settings off desktop dark](../assets/site/settings-off-desktop-dark.png) | ![Settings off phone light](../assets/site/settings-off-phone-light.png) | ![Settings off phone dark](../assets/site/settings-off-phone-dark.png) |
+| ![Use with Bitwarden desktop light](../assets/site/use-with-bitwarden-desktop-light.png) | ![Use with Bitwarden desktop dark](../assets/site/use-with-bitwarden-desktop-dark.png) | ![Use with Bitwarden phone light](../assets/site/use-with-bitwarden-phone-light.png) | ![Use with Bitwarden phone dark](../assets/site/use-with-bitwarden-phone-dark.png) |
+
+### Desktop apps, Bitwarden extension and films
+
+- Desktop app: [macOS light](../assets/site/desktop-macos-light.png) · [macOS dark](../assets/site/desktop-macos-dark.png) · [Windows light](../assets/site/desktop-windows-light.png) · [Windows dark](../assets/site/desktop-windows-dark.png) · [Linux light](../assets/site/desktop-linux-light.png) · [Linux dark](../assets/site/desktop-linux-dark.png) · [Linux tray menu](../assets/site/desktop-linux-tray.png)
+- Bitwarden browser extension: [self-hosted server URL](../assets/site/bitwarden-1.png) · [sign in](../assets/site/bitwarden-2.png) · [synced items](../assets/site/bitwarden-3.png) · [settings](../assets/site/bitwarden-4.png)
+- Films: [How it works (36 s)](../assets/site/how-it-works.mp4) · [Install in 1, 2, 3 (30 s)](../assets/site/install-film.mp4) · [Let your AI agent set it up (30 s)](../assets/site/agent-film.mp4)
 
 ---
 
@@ -1966,13 +1994,13 @@ put this behind an existing MITM proxy, and the limits you must not paper over.
 screenshots in the README come from it.
 
 Live: **<https://acryl.dev/acrylvault>** · Explainer:
-[`docs/assets/video/how-it-works.mp4`](assets/video/how-it-works.mp4).
+[`docs/assets/site/how-it-works.mp4`](../assets/site/how-it-works.mp4).
 
 ## Next
 
-- [docs/architecture.md](architecture.md) — the module map and why the boundaries are there
-- [docs/protocol.md](protocol.md) — byte layouts, AAD, clocks, error registry
-- [docs/threat-model.md](threat-model.md) — what the claims mean before you print them
+- [docs/architecture.md](architecture.md) - the module map and why the boundaries are there
+- [docs/protocol.md](protocol.md) - byte layouts, AAD, clocks, error registry
+- [docs/threat-model.md](threat-model.md) - what the claims mean before you print them
 
 ---
 
@@ -2730,7 +2758,7 @@ Write the claim before the code. This page is that claim, plus the price of each
 
 | Tier | Attacker capability | What this design gives | What it does not give |
 |---|---|---|---|
-| **A** | steals database backups or object storage | nothing decryptable: no password verifier, no plaintext, no unwrapped key | metadata: who, when, how much, how many |
+| **A** | steals database backups or object storage | nothing decryptable: no plaintext, no unwrapped key; the password verifier is a peppered scrypt hash, useless for offline guessing without the server pepper | metadata: who, when, how much, how many |
 | **B** | honest-but-curious operator: runs the servers, reads the DB and logs, serves authentic client code | ciphertext and metadata only | — |
 | **C** | malicious operator: can also serve modified client JavaScript | **nothing**; it can steal the password at login | requires signed/reproducible builds, SRI, CSP, transparency |
 | **D** | operator controls the hypervisor | **nothing** in VM memory | requires confidential computing (SEV-SNP/TDX) |
@@ -2741,7 +2769,7 @@ Marketing may claim A and B. Claiming C or D without the corresponding engineeri
 
 | Asset | A | B | C | D |
 |---|---|---|---|---|
-| password | ✔ never sent, never stored | ✔ | ✘ code can read it | ✘ |
+| password | ✔ never sent; only a peppered verifier of the client login hash is stored | ✔ | ✘ code can read it | ✘ |
 | `exportKey`, master key, DEKs | ✔ | ✔ | ✘ | ✘ |
 | workspace / snapshot keys | ✔ | ✔ | ✘ | ✘ |
 | document and secret content | ✔ | ✔ | ✘ | ✘ in RAM |
@@ -2763,8 +2791,8 @@ Marketing may claim A and B. Claiming C or D without the corresponding engineeri
 
 | Attack | Answer |
 |---|---|
-| stolen DB, offline guessing on the record | record is not a password verifier; without the OPRF seed there is nothing to guess against |
-| stolen DB **and** the OPRF seed | each guess costs one Argon2id; weak passwords fall, strong ones do not |
+| stolen DB, offline guessing on the record | `passwordVerifier` is `scrypt(salt, HMAC-SHA256(pepper, masterPasswordHash))`; the random 32-byte pepper lives in `secrets.json` (0600), not in the DB, so a stolen database alone cannot test password guesses against the verifier |
+| stolen DB **and** server secrets (`pepper`, OPAQUE setup) | the attacker can test guesses against the verifier: each guess costs one HMAC and one scrypt (N=32768, r=8, p=1), plus the web client's OPAQUE Argon2id when attacking that flow; weak passwords fall, strong ones do not |
 | account enumeration | dummy OPAQUE response for unknown users |
 | server substitutes its own OPAQUE setup | server static public key is pinned in the client |
 | server swaps a key box | domain byte, version, `workspaceId`, `workspaceKeyId`, `documentId`, `snapshotId` checked after decryption |
@@ -3420,7 +3448,7 @@ get a real management page and an MCP server; install and uninstall are one comm
 ### Docs, screenshots and proof
 
 - Short user guide `docs/operators/user-guide.md` and README/docs links, with real screenshots under
-  `docs/assets/vault/` covering every screen at desktop 1440 and phone 390, light and dark.
+  `docs/assets/site/` covering every screen at desktop 1440 and phone 390, light and dark.
 - Proof on z370n in a fresh throwaway home with an isolated service instance and free ports:
   install with the packed package via `npx`, Playwright walk from "Create your vault" through the
   first saved item, `bw` CLI sync seeing that item, Connect an agent and one agent call through the
@@ -3464,7 +3492,7 @@ get a real management page and an MCP server; install and uninstall are one comm
 - **UI copy fixes:** item rows show distinct Copy username (user icon) and Copy password (key
   icon) buttons with tooltips and aria-labels; the Agents subtitle reads "What each agent can use.
   Revoke takes effect at once."; screenshots and the user guide were refreshed. The user guide is
-  `docs/operators/user-guide.md`, with all screenshots under `docs/assets/vault/`.
+  `docs/operators/user-guide.md`, with all screenshots under `docs/assets/site/`.
 - **Next:** the owner has claimed the live vault and logged in; checking the Bitwarden browser
   extension with the server URL remains the next compatibility check. If a future claim code
   expires, rerunning `npx acrylvault up` on the same home generates a fresh 30-minute code.

@@ -63,11 +63,11 @@ and the old legacy password file is removed after the claim succeeds.
 
 Later visits show **Welcome back**, where you enter your email and master password.
 
-![Create your vault, desktop light](../assets/vault/create-desktop-light.png)
+![Create your vault, desktop light](../assets/site/create-server-desktop-light.png)
 
-![Set your master password (existing account), desktop light](../assets/vault/claim-desktop-light.png)
+![Set your master password (existing account), desktop light](../assets/site/claim-desktop-light.png)
 
-![Items, desktop dark](../assets/vault/items-desktop-dark.png)
+![Items, desktop dark](../assets/site/items-desktop-dark.png)
 
 ## 3. Items
 
@@ -81,7 +81,7 @@ showing it. Select an item to edit it, or use **Add item** to save a new login.
   and moves them to No folder.
 - Delete inside the edit dialog after confirming.
 
-![Edit an item, desktop light](../assets/vault/item-desktop-light.png)
+![Edit an item, desktop light](../assets/site/item-desktop-light.png)
 
 ## 4. Agents
 
@@ -106,9 +106,9 @@ When an agent asks for another scope, a pending **Access request** appears on Ag
 access on its next call. The Agents page also links to the full Agent how-to with the HTTP call
 shape.
 
-![Agents, desktop light](../assets/vault/agents-desktop-light.png)
+![Agents, desktop light](../assets/site/agents-desktop-light.png)
 
-![Connect an agent, phone light](../assets/vault/connect-phone-light.png)
+![Connect an agent, phone light](../assets/site/connect-phone-light.png)
 
 ## 5. Activity
 
@@ -116,7 +116,7 @@ Activity shows the broker's signed audit log as readable rows, for example
 `agent all0e/topbar-timing read Coolify`, with the time, request path and status. Refused calls
 and access requests appear too. The banner confirms the hash chain and signatures verify.
 
-![Activity, desktop dark](../assets/vault/activity-desktop-dark.png)
+![Activity, desktop dark](../assets/site/activity-desktop-dark.png)
 
 ## 6. Settings
 
@@ -132,42 +132,48 @@ and access requests appear too. The banner confirms the hash chain and signature
   are plain text; keep them somewhere safe. Keep the encrypted backup private too: it contains the
   broker keys needed to restore the install.
 
-![Settings, desktop light](../assets/vault/settings-desktop-light.png)
+![Settings, desktop light](../assets/site/settings-desktop-light.png)
 
 ## 7. Screenshots: every screen in both layouts and themes
 
-All images are real screenshots from the fresh-install walkthrough on Linux: desktop 1440 wide and
-phone 390 wide, light and dark.
+All images are real screenshots from the sample-data walkthrough: desktop 1440 wide and phone 390 wide, light and dark. The server screens use a one-time setup code; the desktop app opens straight to **Create your vault** with no setup code.
 
 ### Setup and sign in
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Create desktop light](../assets/vault/create-desktop-light.png) | ![Create desktop dark](../assets/vault/create-desktop-dark.png) | ![Create phone light](../assets/vault/create-phone-light.png) | ![Create phone dark](../assets/vault/create-phone-dark.png) |
-| ![Claim desktop light](../assets/vault/claim-desktop-light.png) | ![Claim desktop dark](../assets/vault/claim-desktop-dark.png) | ![Claim phone light](../assets/vault/claim-phone-light.png) | ![Claim phone dark](../assets/vault/claim-phone-dark.png) |
-| ![Login desktop light](../assets/vault/login-desktop-light.png) | ![Login desktop dark](../assets/vault/login-desktop-dark.png) | ![Login phone light](../assets/vault/login-phone-light.png) | ![Login phone dark](../assets/vault/login-phone-dark.png) |
+| ![Create server desktop light](../assets/site/create-server-desktop-light.png) | ![Create server desktop dark](../assets/site/create-server-desktop-dark.png) | ![Create server phone light](../assets/site/create-server-phone-light.png) | ![Create server phone dark](../assets/site/create-server-phone-dark.png) |
+| ![Desktop create desktop light](../assets/site/create-desktop-light.png) | ![Desktop create desktop dark](../assets/site/create-desktop-dark.png) | ![Desktop create phone light](../assets/site/create-phone-light.png) | ![Desktop create phone dark](../assets/site/create-phone-dark.png) |
+| ![Claim desktop light](../assets/site/claim-desktop-light.png) | ![Claim desktop dark](../assets/site/claim-desktop-dark.png) | ![Claim phone light](../assets/site/claim-phone-light.png) | ![Claim phone dark](../assets/site/claim-phone-dark.png) |
+| ![Login desktop light](../assets/site/login-desktop-light.png) | ![Login desktop dark](../assets/site/login-desktop-dark.png) | ![Login phone light](../assets/site/login-phone-light.png) | ![Login phone dark](../assets/site/login-phone-dark.png) |
 
-### Items
+### Items and folders
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Items desktop light](../assets/vault/items-desktop-light.png) | ![Items desktop dark](../assets/vault/items-desktop-dark.png) | ![Items phone light](../assets/vault/items-phone-light.png) | ![Items phone dark](../assets/vault/items-phone-dark.png) |
-| ![Item dialog desktop light](../assets/vault/item-desktop-light.png) | ![Item dialog desktop dark](../assets/vault/item-desktop-dark.png) | ![Item dialog phone light](../assets/vault/item-phone-light.png) | ![Item dialog phone dark](../assets/vault/item-phone-dark.png) |
+| ![Items desktop light](../assets/site/items-desktop-light.png) | ![Items desktop dark](../assets/site/items-desktop-dark.png) | ![Items phone light](../assets/site/items-phone-light.png) | ![Items phone dark](../assets/site/items-phone-dark.png) |
+| ![Folders desktop light](../assets/site/folders-desktop-light.png) | ![Folders desktop dark](../assets/site/folders-desktop-dark.png) | ![Folders phone light](../assets/site/folders-phone-light.png) | ![Folders phone dark](../assets/site/folders-phone-dark.png) |
+| ![Item dialog desktop light](../assets/site/item-desktop-light.png) | ![Item dialog desktop dark](../assets/site/item-desktop-dark.png) | ![Item dialog phone light](../assets/site/item-phone-light.png) | ![Item dialog phone dark](../assets/site/item-phone-dark.png) |
 
 ### Agents
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Agents desktop light](../assets/vault/agents-desktop-light.png) | ![Agents desktop dark](../assets/vault/agents-desktop-dark.png) | ![Agents phone light](../assets/vault/agents-phone-light.png) | ![Agents phone dark](../assets/vault/agents-phone-dark.png) |
-| ![Connect desktop light](../assets/vault/connect-desktop-light.png) | ![Connect desktop dark](../assets/vault/connect-desktop-dark.png) | ![Connect phone light](../assets/vault/connect-phone-light.png) | ![Connect phone dark](../assets/vault/connect-phone-dark.png) |
-| ![How-to desktop light](../assets/vault/howto-desktop-light.png) | ![How-to desktop dark](../assets/vault/howto-desktop-dark.png) | ![How-to phone light](../assets/vault/howto-phone-light.png) | ![How-to phone dark](../assets/vault/howto-phone-dark.png) |
-
-Extra states: [pending access request, desktop light](../assets/vault/agents-request-desktop-light.png)
-and [agent line shown once, desktop light](../assets/vault/connect-token-desktop-light.png).
+| ![Agents off desktop light](../assets/site/agents-off-desktop-light.png) | ![Agents off desktop dark](../assets/site/agents-off-desktop-dark.png) | ![Agents off phone light](../assets/site/agents-off-phone-light.png) | ![Agents off phone dark](../assets/site/agents-off-phone-dark.png) |
+| ![Agents desktop light](../assets/site/agents-desktop-light.png) | ![Agents desktop dark](../assets/site/agents-desktop-dark.png) | ![Agents phone light](../assets/site/agents-phone-light.png) | ![Agents phone dark](../assets/site/agents-phone-dark.png) |
+| ![Connect desktop light](../assets/site/connect-desktop-light.png) | ![Connect desktop dark](../assets/site/connect-desktop-dark.png) | ![Connect phone light](../assets/site/connect-phone-light.png) | ![Connect phone dark](../assets/site/connect-phone-dark.png) |
 
 ### Activity and settings
 
 | Desktop light | Desktop dark | Phone light | Phone dark |
 |---|---|---|---|
-| ![Activity desktop light](../assets/vault/activity-desktop-light.png) | ![Activity desktop dark](../assets/vault/activity-desktop-dark.png) | ![Activity phone light](../assets/vault/activity-phone-light.png) | ![Activity phone dark](../assets/vault/activity-phone-dark.png) |
-| ![Settings desktop light](../assets/vault/settings-desktop-light.png) | ![Settings desktop dark](../assets/vault/settings-desktop-dark.png) | ![Settings phone light](../assets/vault/settings-phone-light.png) | ![Settings phone dark](../assets/vault/settings-phone-dark.png) |
+| ![Activity desktop light](../assets/site/activity-desktop-light.png) | ![Activity desktop dark](../assets/site/activity-desktop-dark.png) | ![Activity phone light](../assets/site/activity-phone-light.png) | ![Activity phone dark](../assets/site/activity-phone-dark.png) |
+| ![Settings desktop light](../assets/site/settings-desktop-light.png) | ![Settings desktop dark](../assets/site/settings-desktop-dark.png) | ![Settings phone light](../assets/site/settings-phone-light.png) | ![Settings phone dark](../assets/site/settings-phone-dark.png) |
+| ![Settings off desktop light](../assets/site/settings-off-desktop-light.png) | ![Settings off desktop dark](../assets/site/settings-off-desktop-dark.png) | ![Settings off phone light](../assets/site/settings-off-phone-light.png) | ![Settings off phone dark](../assets/site/settings-off-phone-dark.png) |
+| ![Use with Bitwarden desktop light](../assets/site/use-with-bitwarden-desktop-light.png) | ![Use with Bitwarden desktop dark](../assets/site/use-with-bitwarden-desktop-dark.png) | ![Use with Bitwarden phone light](../assets/site/use-with-bitwarden-phone-light.png) | ![Use with Bitwarden phone dark](../assets/site/use-with-bitwarden-phone-dark.png) |
+
+### Desktop apps, Bitwarden extension and films
+
+- Desktop app: [macOS light](../assets/site/desktop-macos-light.png) · [macOS dark](../assets/site/desktop-macos-dark.png) · [Windows light](../assets/site/desktop-windows-light.png) · [Windows dark](../assets/site/desktop-windows-dark.png) · [Linux light](../assets/site/desktop-linux-light.png) · [Linux dark](../assets/site/desktop-linux-dark.png) · [Linux tray menu](../assets/site/desktop-linux-tray.png)
+- Bitwarden browser extension: [self-hosted server URL](../assets/site/bitwarden-1.png) · [sign in](../assets/site/bitwarden-2.png) · [synced items](../assets/site/bitwarden-3.png) · [settings](../assets/site/bitwarden-4.png)
+- Films: [How it works (36 s)](../assets/site/how-it-works.mp4) · [Install in 1, 2, 3 (30 s)](../assets/site/install-film.mp4) · [Let your AI agent set it up (30 s)](../assets/site/agent-film.mp4)
