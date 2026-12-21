@@ -63,7 +63,8 @@ export function outputsOf(project) {
   files.set(`${dir}/agent.md`, agentAll(project))
   const keys = project.pages.map((page) => page.key)
   for (const page of project.pages) {
-    const name = page.key === '' ? 'index' : page.key
+    // never `index`: a file named index in the folder would be served for the folder's own address (/…/docs/agent), which is the whole document
+    const name = page.key === '' ? '_overview' : page.key
     files.set(`${dir}/agent/${name}.md`, agentPage(project, page))
     // the address without .md, where no other page lies under it (a file cannot also be a folder)
     const isFolder = keys.some((key) => key.startsWith(`${page.key}/`) && page.key !== '')

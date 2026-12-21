@@ -321,7 +321,7 @@ export function resolveLink(project, fromPath, href) {
 }
 
 /** The site address of the plain-markdown version of one page, and of all of them. */
-export const agentPageUrl = (project, key) => `${project.agentBase ?? `${project.basePath}/agent`}/${key === '' ? 'index' : key}.md`
+export const agentPageUrl = (project, key) => `${project.agentBase ?? `${project.basePath}/agent`}/${key === '' ? '_overview' : key}.md`
 export const agentAllUrl = (project) => project.agentBase ?? `${project.basePath}/agent`
 
 const ORIGIN = 'https://acryl.dev'
@@ -354,7 +354,7 @@ export function agentAll(project) {
     `Read online: ${ORIGIN}${project.basePath}`,
     `This document: ${ORIGIN}${agentAllUrl(project)}`,
     `Source: https://github.com/${project.repo}`,
-    `One page at a time: ${ORIGIN}${agentPageUrl(project, '').replace(/index\.md$/, '<page>')}  (the same address with .md also works)`,
+    `One page at a time: ${ORIGIN}${agentPageUrl(project, '').replace(/_overview\.md$/, '<page>')}  (the same address with .md also works)`,
     '',
     '## Pages',
     '',

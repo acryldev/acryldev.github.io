@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Slugger, agentAll, stripComments, buildProject, flatKeys, headingsOf, resolveLink, slugOf, splitFrontmatter, stripInline } from './docs-core.mjs'
+import { Slugger, agentAll, agentPageUrl, stripComments, buildProject, flatKeys, headingsOf, resolveLink, slugOf, splitFrontmatter, stripInline } from './docs-core.mjs'
 
 const file = (path: string, content: string) => ({ path, content })
 const project = buildProject({
@@ -77,6 +77,10 @@ describe('links written in a page', () => {
 })
 
 describe('the plain markdown for agents', () => {
+  it('puts the index page in a file that is not named index, so the folder address still answers with the whole document', () => {
+    expect(agentPageUrl(project, '')).toBe('/demo/docs/agent/_overview.md')
+    expect(agentPageUrl(project, 'install')).toBe('/demo/docs/agent/install.md')
+  })
   it('is every page in sidebar order, each with its title, site address and source', () => {
     const text = agentAll(project)
     expect(text.startsWith('# demo documentation')).toBe(true)
